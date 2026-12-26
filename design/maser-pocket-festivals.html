@@ -1,0 +1,1587 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maser 暖感掌机 · 8 套动态粒子与悬挂物节日主题原型</title>
+<style>
+  :root {
+    --wb-bg: #0B0D11;
+    --wb-panel: #12151C;
+    --wb-panel-2: #181C26;
+    --wb-border: rgba(255, 255, 255, 0.09);
+    --wb-border-strong: rgba(255, 255, 255, 0.17);
+    --wb-text: #F2F4F8;
+    --wb-muted: #9AA3B5;
+    --wb-faint: #677084;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--wb-bg); color: var(--wb-text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* ===================== Reviewer Workbench Chrome ===================== */
+  .wb-header {
+    position: sticky; top: 0; z-index: 80;
+    background: rgba(11, 13, 17, 0.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--wb-border); padding: 10px 16px 11px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .wb-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .wb-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+  .wb-title-wrap { display: flex; align-items: center; gap: 10px; }
+  .wb-brand-dot {
+    width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+    background: #E84C3D; color: #FFFDF8; border: 1px solid #B83226; box-shadow: 0 2px 0 #B83226;
+  }
+  .wb-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+  .wb-subtitle { font-size: 11px; color: var(--wb-faint); margin-left: 6px; }
+  .wb-group { display: inline-flex; align-items: center; background: var(--wb-panel); border: 1px solid var(--wb-border); border-radius: 9px; padding: 2px; gap: 2px; }
+  .wb-group-label { font-size: 10px; font-weight: 700; color: var(--wb-faint); padding: 0 6px 0 7px; user-select: none; white-space: nowrap; }
+  .wb-btn { height: 26px; padding: 0 9px; border-radius: 6.5px; font-size: 11.2px; font-weight: 500; color: var(--wb-muted); background: transparent; transition: background 130ms ease, color 130ms ease; white-space: nowrap; }
+  .wb-btn:hover { color: var(--wb-text); background: rgba(255, 255, 255, 0.07); }
+  .wb-btn.active { background: #E84C3D; color: #FFFFFF; font-weight: 600; }
+  .wb-btn.pill { height: 24px; padding: 0 8px; border-radius: 6px; background: var(--wb-panel); border: 1px solid var(--wb-border); font-size: 11px; }
+  .wb-btn.pill:hover { border-color: var(--wb-border-strong); background: var(--wb-panel-2); }
+  .wb-btn.pill.active { background: rgba(232, 76, 61, 0.20); border-color: rgba(232, 76, 61, 0.55); color: #FFD2CC; }
+  .wb-btn.pill.cold { background: #1F9D6B; border-color: #14704B; color: #FFFFFF; font-weight: 700; box-shadow: 0 2px 0 #14704B; }
+  .wb-btn.pill.warn { color: #FCA5A5; border-color: rgba(239, 68, 68, 0.30); background: rgba(239, 68, 68, 0.08); }
+  .wb-date, .wb-select { height: 26px; background: var(--wb-panel); border: 1px solid var(--wb-border-strong); border-radius: 7px; padding: 0 7px; font-size: 11.2px; color: var(--wb-text); outline: none; }
+  .wb-date { font-family: var(--font-mono); color-scheme: dark; }
+  .wb-select option { background: #141821; color: #F2F4F8; }
+  .wb-hint { font-size: 11px; color: var(--wb-faint); white-space: nowrap; }
+
+  /* ===================== Stage Layouts ===================== */
+  .wb-stage { padding: 20px 16px 46px; display: flex; justify-content: center; align-items: flex-start; }
+  .single-layout { display: flex; align-items: flex-start; justify-content: center; gap: 26px; flex-wrap: wrap; width: 100%; max-width: 1120px; }
+  .grid-layout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 16px; width: 100%; max-width: 1420px; justify-items: center; align-items: start; }
+  @media (max-width: 1220px) { .grid-layout { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 920px) { .grid-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .grid-layout { grid-template-columns: 1fr; } }
+  .grid-col { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+  .grid-head { width: 262px; max-width: 100%; background: var(--wb-panel); border: 1px solid var(--wb-border); border-radius: 11px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .grid-head.is-current { border-color: rgba(232, 76, 61, 0.70); box-shadow: 0 0 0 1px rgba(232, 76, 61, 0.25); }
+  .grid-head-title { font-size: 12.2px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .grid-swatch-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .grid-head-sub { font-size: 10.2px; color: var(--wb-muted); margin-top: 2px; }
+  .grid-enter { font-size: 10.5px; font-weight: 600; padding: 5px 8px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); color: var(--wb-text); border: 1px solid var(--wb-border-strong); white-space: nowrap; }
+  .grid-enter:hover { background: rgba(232, 76, 61, 0.22); border-color: rgba(232, 76, 61, 0.50); }
+  .grid-scale-box { width: 262px; height: 553px; position: relative; }
+  .grid-scale-box > .phone-bezel { transform: scale(0.64); transform-origin: top left; position: absolute; top: 0; left: 0; }
+
+  /* ===================== Spec Inspector Panel ===================== */
+  .spec-panel { width: 468px; max-width: 100%; background: var(--wb-panel); border: 1px solid var(--wb-border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 13px; }
+  .spec-section { display: flex; flex-direction: column; gap: 7px; }
+  .spec-kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wb-faint); }
+  .spec-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .spec-desc { font-size: 12px; line-height: 1.5; color: var(--wb-muted); margin: 0; }
+  .spec-divider { height: 1px; background: var(--wb-border); }
+  .spec-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .spec-meta-card { background: var(--wb-panel-2); border: 1px solid var(--wb-border); border-radius: 9px; padding: 8px 10px; }
+  .spec-meta-k { font-size: 10px; color: var(--wb-faint); font-weight: 700; }
+  .spec-meta-v { font-size: 11.4px; color: var(--wb-text); font-weight: 600; margin-top: 2px; line-height: 1.35; }
+  .swatch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .swatch { background: var(--wb-panel-2); border: 1px solid var(--wb-border); border-radius: 9px; padding: 7px; display: flex; align-items: center; gap: 7px; }
+  .swatch-chip { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.22); flex-shrink: 0; }
+  .swatch-name { font-size: 10px; font-weight: 600; }
+  .swatch-hex { font-size: 9.5px; color: var(--wb-faint); font-family: var(--font-mono); }
+  .asset-preview-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .asset-box { background: var(--wb-panel-2); border: 1px solid var(--wb-border); border-radius: 10px; padding: 9px 6px; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; }
+  .asset-box-icon { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; }
+  .asset-box-label { font-size: 10px; color: var(--wb-muted); font-weight: 600; }
+  .trace-box { background: var(--wb-panel-2); border: 1px solid var(--wb-border); border-radius: 10px; padding: 9px 11px; font-size: 11.3px; line-height: 1.5; color: var(--wb-muted); }
+  .trace-box strong { color: #6EE7B7; }
+  .json-box { margin: 0; background: #080A0E; border: 1px solid var(--wb-border); border-radius: 10px; padding: 10px 12px; font-family: var(--font-mono); font-size: 10.2px; line-height: 1.48; color: #CBD5E1; overflow-x: auto; white-space: pre; }
+  .spec-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* ===================== Phone Bezel & Live Layers ===================== */
+  .phone-bezel {
+    width: 410px; height: 864px; padding: 10px; border-radius: 48px;
+    background: linear-gradient(160deg, #272B35 0%, #14171D 45%, #0F1116 100%);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.60), inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.20);
+    position: relative; flex-shrink: 0;
+  }
+  .phone-screen {
+    width: 390px; height: 844px; border-radius: 38px; overflow: hidden; position: relative;
+    background: var(--canvas); color: var(--text); display: flex; flex-direction: column;
+    isolation: isolate; user-select: none; transition: background-color 220ms ease, color 180ms ease;
+    --on-accent: #FFFFFF; --on-ok: #FFFFFF; --nav-pad-bottom: 20px; --font-display: var(--font-sans);
+  }
+  .phone-punch { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 11px; height: 11px; border-radius: 50%; background: #07080B; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.08); z-index: 50; pointer-events: none; }
+
+  /* Real-time background canvas */
+  .bg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+
+  /* Hanging ornament at top-right (sways like pendulum, never blocks buttons) */
+  @keyframes swayPendulum {
+    0%, 100% { transform: rotate(-6.5deg); }
+    50% { transform: rotate(6.5deg); }
+  }
+  .hang-ornament {
+    position: absolute; top: 24px; right: 7px; z-index: 19; pointer-events: none;
+    transform-origin: 50% 0%;
+    animation: swayPendulum 3.4s ease-in-out infinite;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.22));
+  }
+  .phone-screen[data-skin="spring_festival"] .hang-ornament { animation-duration: 2.9s; }
+  .phone-screen[data-skin="qingming"] .hang-ornament { animation-duration: 4.1s; }
+  .phone-screen[data-skin="dragon_boat"] .hang-ornament { animation-duration: 3.1s; }
+  .phone-screen[data-skin="zhongyuan"] .hang-ornament { animation-duration: 4.4s; }
+
+  @keyframes coldBootFlash { 0% { opacity: 0.94; transform: scale(1.015); } 100% { opacity: 0; transform: scale(1); } }
+  .cold-boot-flash { position: absolute; inset: 0; z-index: 55; pointer-events: none; background: var(--canvas); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; animation: coldBootFlash 640ms ease forwards; }
+
+  .status-bar { position: relative; z-index: 20; height: 36px; padding: 8px 20px 0; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--text); flex-shrink: 0; }
+  .status-right { display: flex; align-items: center; gap: 5px; }
+  .vpn-chip { font-size: 9px; font-weight: 800; letter-spacing: 0.04em; line-height: 1; padding: 2.5px 4.5px; border-radius: 4px; border: 1.3px solid currentColor; color: var(--ok); background: var(--ok-soft); }
+  .gesture-pill { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 112px; height: 4px; border-radius: 99px; background: var(--text); opacity: 0.24; z-index: 46; pointer-events: none; }
+  .app-root { position: relative; z-index: 4; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .tab-stack { position: relative; flex: 1; min-height: 0; width: 100%; }
+  .tab-pane { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: 8px 16px var(--nav-pad-bottom); display: flex; flex-direction: column; gap: 11px; transition: opacity 150ms ease; scrollbar-width: none; }
+  .tab-pane::-webkit-scrollbar { display: none; }
+  .tab-pane.active { z-index: 2; opacity: 1; pointer-events: auto; }
+  .tab-pane.inactive { z-index: 0; opacity: 0; pointer-events: none; }
+
+  /* Common Base Primitives */
+  /* Reserve right breathing space so swaying top-right ornament never overlaps buttons */
+  .screen-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 40px 2px 2px; gap: 10px; }
+  .screen-title { font-family: var(--font-display); font-size: 25px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
+  .screen-sub { font-size: 11.4px; color: var(--muted); margin-top: 2px; }
+  .head-actions { display: flex; align-items: center; gap: 6px; }
+  .card, .room-card, .game-card, .idle-bar, .notice-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 13px 14px; position: relative; }
+  .card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; font-family: var(--font-display); }
+  .card-body { font-size: 12.2px; line-height: 1.5; color: var(--muted); }
+  .room-card { display: flex; flex-direction: column; gap: 7px; overflow: hidden; }
+  .room-card.clickable { cursor: pointer; }
+  .room-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .room-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+  .room-name { font-family: var(--font-display); font-size: 14.4px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .room-meta-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 11.2px; color: var(--muted); }
+  .room-param-row { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; border-top: 1px solid var(--border); font-size: 11.2px; color: var(--muted); }
+  .section-label { font-size: 11px; font-weight: 700; color: var(--faint); letter-spacing: 0.04em; padding: 2px 3px 0; display: flex; align-items: center; justify-content: space-between; }
+  .idle-bar { display: flex; align-items: center; gap: 9px; padding: 10px 13px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .idle-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex-shrink: 0; }
+  .notice-card { display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px; }
+  .notice-card.ok { background: var(--ok-soft); border-color: var(--ok); }
+  .notice-card.warn { background: var(--warn-soft); border-color: var(--warn); }
+  .notice-title { font-size: 12.2px; font-weight: 800; }
+  .notice-desc { font-size: 11.2px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 13px; border-radius: 12px; font-size: 12.6px; font-weight: 700; border: 1px solid var(--border); background: var(--elevated); color: var(--text); transition: transform 90ms ease, box-shadow 120ms ease, opacity 130ms ease; white-space: nowrap; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sm { height: 31px; padding: 0 10px; font-size: 11.4px; }
+  .btn-fill { width: 100%; }
+  .btn-primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .btn-ok { background: var(--ok); color: var(--on-ok); border-color: transparent; }
+  .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+  .btn-ghost { background: var(--inset); color: var(--text); border-color: var(--border); }
+
+  .icon-btn { width: 34px; height: 34px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); color: var(--text); display: inline-grid; place-items: center; flex-shrink: 0; transition: transform 90ms ease; }
+  .icon-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .icon-btn.sm { width: 32px; height: 32px; }
+  .icon-btn.xs { width: 24px; height: 24px; border-radius: 7px; }
+  .icon-btn.accent { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .icon-btn.ok { background: var(--ok); color: var(--on-ok); border-color: transparent; }
+  .icon-btn.ok-soft { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+  .icon-btn.danger-soft { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+
+  .badge { display: inline-flex; align-items: center; gap: 4.5px; height: 21px; padding: 0 8px; border-radius: 999px; font-size: 10.2px; font-weight: 700; background: var(--inset); color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.danger { background: var(--danger-soft); color: var(--danger); }
+  .badge.accent { background: var(--accent-soft); color: var(--accent); }
+  .code-chip { font-family: var(--font-mono); font-size: 10.8px; font-weight: 700; color: var(--text); background: var(--inset); border: 1px solid var(--border); border-radius: 6px; padding: 1.5px 6px; letter-spacing: 0.04em; display: inline-flex; align-items: center; gap: 4px; }
+  .code-chip-dot { display: none; }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field-label { font-size: 11px; font-weight: 700; color: var(--muted); padding-left: 2px; }
+  .input { width: 100%; height: 40px; padding: 0 12px; border-radius: 11px; background: var(--inset); border: 1px solid var(--border); color: var(--text); font-size: 13px; outline: none; }
+  .input:focus { border-color: var(--accent); }
+  .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--inset); border: 1px solid var(--border); border-radius: 12px; padding: 3px; gap: 3px; }
+  .seg-btn { height: 31px; border-radius: 9px; font-size: 11.6px; font-weight: 700; color: var(--muted); display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .seg-btn.active { background: var(--accent); color: var(--on-accent); }
+
+  .hero-card { position: relative; overflow: hidden; border-radius: 18px; }
+  .hero-inner { position: relative; z-index: 2; padding: 13px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .hero-room-name { font-family: var(--font-display); font-size: 16px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--hero-text, var(--text)); }
+  .hero-ip-tray { background: var(--hero-ip-bg, var(--inset)); border: 1px solid var(--hero-ip-border, var(--border)); border-radius: 11px; padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .hero-ip-label { font-size: 10.2px; font-weight: 700; color: var(--hero-muted, var(--muted)); }
+  .hero-ip-val { font-family: var(--font-mono); font-size: 16px; font-weight: 800; color: var(--hero-ip-text, var(--text)); letter-spacing: 0.02em; }
+  .hero-actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 7px; }
+  .hero-kicker { font-family: var(--font-mono); font-size: 10px; font-weight: 800; letter-spacing: 0.09em; color: var(--hero-muted, var(--muted)); display: flex; align-items: center; justify-content: space-between; }
+
+  .game-card { display: flex; align-items: center; gap: 11px; }
+  .game-card.uninstalled { opacity: 0.60; cursor: pointer; }
+  .game-icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; overflow: hidden; }
+  .game-info { flex: 1; min-width: 0; }
+  .game-name { font-size: 14.2px; font-weight: 800; }
+  .game-pkg { font-family: var(--font-mono); font-size: 10.2px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+  .account-row { display: flex; align-items: center; gap: 11px; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); border: 1.5px solid var(--accent); display: grid; place-items: center; font-size: 18px; font-weight: 800; flex-shrink: 0; }
+  .skin-entry-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--inset); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer; width: 100%; text-align: left; }
+  .skin-dots { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .skin-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.16); }
+  .progress-track { width: 100%; height: 7px; border-radius: 99px; background: var(--inset); overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 160ms linear; }
+
+  .auth-pane { flex: 1; overflow-y: auto; padding: 16px 46px 34px 18px; display: flex; flex-direction: column; gap: 13px; scrollbar-width: none; }
+  .auth-pane::-webkit-scrollbar { display: none; }
+  .auth-brand { padding: 12px 2px 2px; display: flex; align-items: center; gap: 12px; }
+  .brand-mark { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; flex-shrink: 0; background: var(--accent); color: var(--on-accent); }
+  .auth-title { font-family: var(--font-display); font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+  .auth-tagline { font-size: 12px; color: var(--accent); font-weight: 700; margin-top: 3px; }
+  .auth-badge-chip { display: inline-flex; margin-top: 4px; font-size: 10px; font-weight: 700; font-family: var(--font-mono); padding: 2px 7px; border-radius: 999px; background: var(--inset); color: var(--muted); border: 1px solid var(--border); }
+  .auth-card { display: flex; flex-direction: column; gap: 11px; margin-right: -28px; }
+  .code-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+
+  .bottom-nav { position: relative; z-index: 16; flex-shrink: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .nav-item { display: flex; align-items: center; justify-content: center; gap: 6px; position: relative; font-size: 12px; font-weight: 700; color: var(--muted); transition: all 140ms ease; }
+
+  .overlay-root { position: absolute; inset: 0; z-index: 36; display: flex; background: var(--scrim); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: fadeIn 150ms ease; }
+  .overlay-root.sheet-mode { align-items: flex-end; }
+  .overlay-root.dialog-mode { align-items: center; justify-content: center; padding: 20px; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(26px); opacity: 0.75; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .sheet-panel { width: 100%; max-height: 84%; overflow-y: auto; background: var(--elevated); border: 1.5px solid var(--border-strong); border-bottom: none; border-radius: 24px 24px 0 0; padding: 9px 16px 26px; display: flex; flex-direction: column; gap: 11px; animation: slideUp 180ms cubic-bezier(0.22, 1, 0.36, 1); scrollbar-width: none; position: relative; }
+  .sheet-panel::-webkit-scrollbar { display: none; }
+  .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: var(--border-strong); align-self: center; flex-shrink: 0; }
+  .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .sheet-title { font-family: var(--font-display); font-size: 18px; font-weight: 800; }
+  .sheet-sub { font-size: 11.2px; color: var(--muted); margin-top: 2px; }
+  .dialog-panel { width: 100%; max-width: 336px; background: var(--elevated); border: 1.5px solid var(--border-strong); border-radius: 20px; padding: 19px; display: flex; flex-direction: column; gap: 12px; animation: popIn 160ms cubic-bezier(0.22, 1, 0.36, 1); position: relative; overflow: hidden; }
+  .dialog-title { font-family: var(--font-display); font-size: 17px; font-weight: 800; }
+  .dialog-body { font-size: 12.8px; line-height: 1.55; color: var(--muted); }
+  .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .auto-skin-card { background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: 15px; padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; }
+  .auto-skin-card.selected { border-color: var(--ok); background: var(--ok-soft); }
+  .skin-cart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .skin-cart { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; text-align: left; padding: 0; display: flex; flex-direction: column; }
+  .skin-cart.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .skin-cart-stripe { height: 7px; display: grid; grid-template-columns: 2fr 1.2fr 0.8fr; }
+  .skin-cart-body { padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 5px; }
+  .skin-cart-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .skin-cart-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #FFFFFF; flex-shrink: 0; }
+  .skin-cart-name { font-size: 12.5px; font-weight: 800; color: var(--text); }
+  .skin-cart-date { font-size: 10px; color: var(--muted); font-family: var(--font-mono); }
+
+  .copy-row { background: var(--inset); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .copy-row-text { flex: 1; min-width: 0; }
+  .copy-row-label { font-size: 10.5px; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+  .sens-tag { font-size: 9.2px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--warn-soft); color: var(--warn); }
+  .copy-row-val { font-family: var(--font-mono); font-size: 11.2px; word-break: break-all; margin-top: 2px; line-height: 1.38; }
+  .link-box { background: var(--inset); border: 1px solid var(--border); border-radius: 11px; padding: 10px 11px; font-family: var(--font-mono); font-size: 10.8px; word-break: break-all; line-height: 1.48; }
+  .sub-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
+  .member-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+  .member-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .member-left { display: flex; align-items: center; gap: 8px; font-size: 12.8px; font-weight: 700; }
+  .mini-avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+  .check-row { display: flex; align-items: center; gap: 9px; padding: 9px 11px; background: var(--inset); border: 1px solid var(--border); border-radius: 11px; font-size: 12.2px; cursor: pointer; font-weight: 600; }
+  .check-box { width: 18px; height: 18px; border-radius: 5px; border: 1.6px solid var(--border-strong); background: var(--surface); display: grid; place-items: center; flex-shrink: 0; color: var(--on-accent); }
+  .check-box.checked { background: var(--accent); border-color: var(--accent); }
+
+  .phone-toast { position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(8px); max-width: calc(100% - 34px); padding: 9px 14px; border-radius: 12px; background: #1C1917; color: #FAF6F0; border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34); font-size: 12px; font-weight: 700; z-index: 48; pointer-events: none; opacity: 0; transition: opacity 160ms ease, transform 160ms ease; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .phone-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @keyframes spin360 { to { transform: rotate(360deg); } }
+  .spin { animation: spin360 650ms ease; }
+
+  /* =====================================================================
+     1. DEFAULT — 暖感掌机 (Pocket Cartridge — Clean Light / Minimal Dark)
+     ===================================================================== */
+  .phone-screen[data-skin="default"][data-mode="light"] {
+    --canvas:#F4EFE4; --surface:rgba(255,253,248,0.88); --elevated:#FFFDF8; --inset:#EAE2D1;
+    --border:#D4C8B4; --border-strong:#B8A98E; --lip:#D4C8B4;
+    --text:#221E1A; --muted:#6C6358; --faint:#9B9082;
+    --accent:#E84C3D; --accent-soft:rgba(232,76,61,0.12); --lip-accent:#B83226;
+    --ok:#1F9D6B; --ok-soft:rgba(31,157,107,0.13); --lip-ok:#14704B;
+    --warn:#D98A14; --warn-soft:rgba(217,138,20,0.15); --danger:#D93829; --danger-soft:rgba(217,56,41,0.12);
+    --scrim:rgba(34,30,26,0.45); --nav-surface:#EAE2D1;
+    --hero-bg:#FFFDF8; --hero-text:#221E1A; --hero-muted:#6C6358;
+    --hero-ip-bg:#EAE2D1; --hero-ip-border:#CBBDA5; --hero-ip-text:#221E1A;
+  }
+  .phone-screen[data-skin="default"][data-mode="dark"] {
+    --canvas:#0E1015; --surface:rgba(21,24,31,0.84); --elevated:#191D26; --inset:rgba(13,15,20,0.85);
+    --border:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.16); --lip:#090B0E;
+    --text:#F3F4F6; --muted:#9BA3B4; --faint:#687082;
+    --accent:#EF5B4D; --accent-soft:rgba(239,91,77,0.16); --lip-accent:#A83328;
+    --ok:#2ECC8E; --ok-soft:rgba(46,204,142,0.14); --lip-ok:#177651;
+    --warn:#F0B64A; --warn-soft:rgba(240,182,74,0.14); --danger:#EF5B4D; --danger-soft:rgba(239,91,77,0.14);
+    --scrim:rgba(0,0,0,0.68); --nav-surface:rgba(16,18,24,0.92); --on-ok:#062015;
+    --hero-bg:rgba(24,27,35,0.88); --hero-text:#F3F4F6; --hero-muted:#9BA3B4;
+    --hero-ip-bg:rgba(11,13,18,0.72); --hero-ip-border:rgba(255,255,255,0.10); --hero-ip-text:#F3F4F6;
+  }
+  .phone-screen[data-skin="default"] .card,
+  .phone-screen[data-skin="default"] .room-card,
+  .phone-screen[data-skin="default"] .game-card,
+  .phone-screen[data-skin="default"] .idle-bar,
+  .phone-screen[data-skin="default"] .notice-card { border: 1.5px solid var(--border); border-radius: 18px; box-shadow: 0 3px 0 var(--lip); }
+  .phone-screen[data-skin="default"] .room-card.is-active { border-color: var(--ok); }
+  .phone-screen[data-skin="default"] .hero-card { background: var(--hero-bg); border: 1.5px solid var(--border-strong); border-radius: 20px; box-shadow: 0 3px 0 var(--lip); }
+  .phone-screen[data-skin="default"] .hero-inner { padding: 0; gap: 0; }
+  .hero-strip { height: 3px; width: 100%; background: var(--hero-strip-bg, var(--accent)); flex-shrink: 0; }
+  .hero-strip.connecting { background: var(--warn); }
+  .hero-strip.failed { background: var(--danger); }
+  .phone-screen[data-skin="default"] .hero-strip { height: 4px; background: var(--ok); }
+  .hero-content { padding: 12px 14px 13px; display: flex; flex-direction: column; gap: 9px; }
+  .phone-screen[data-skin="default"] .code-chip { border: 1px dashed var(--border-strong); }
+  .phone-screen[data-skin="default"] .btn,
+  .phone-screen[data-skin="default"] .icon-btn:not(.xs):not(.ok-soft):not(.danger-soft) { border-width: 1.5px; box-shadow: 0 2.5px 0 var(--lip); }
+  .phone-screen[data-skin="default"] .btn-primary,
+  .phone-screen[data-skin="default"] .icon-btn.accent,
+  .phone-screen[data-skin="default"] .brand-mark { border-color: var(--lip-accent); box-shadow: 0 2.5px 0 var(--lip-accent); }
+  .phone-screen[data-skin="default"] .btn-ok,
+  .phone-screen[data-skin="default"] .icon-btn.ok { border-color: var(--lip-ok); box-shadow: 0 2.5px 0 var(--lip-ok); }
+  .phone-screen[data-skin="default"] .btn:active:not(:disabled),
+  .phone-screen[data-skin="default"] .icon-btn:not(.xs):active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--lip); }
+  .phone-screen[data-skin="default"] .bottom-nav { background: var(--nav-surface); border-top: 1.5px solid var(--border-strong); padding: 9px 12px 22px; gap: 9px; }
+  .phone-screen[data-skin="default"] .nav-item { height: 45px; border-radius: 13px; background: var(--surface); border: 1.5px solid var(--border); box-shadow: 0 2px 0 var(--lip); }
+  .phone-screen[data-skin="default"] .nav-item.active { background: var(--accent); color: var(--on-accent); border-color: var(--lip-accent); box-shadow: 0 2px 0 var(--lip-accent); }
+
+  /* =====================================================================
+     2. CHRISTMAS — 圣诞特辑 (Clean Frosted Card & Falling Snow)
+     ===================================================================== */
+  .phone-screen[data-skin="christmas"][data-mode="light"] {
+    --canvas:#EEF3F8; --surface:rgba(255,255,255,0.88); --elevated:#FFFFFF; --inset:#E9EFF5;
+    --border:#D6E0EA; --border-strong:#C8A45D; --gold:#B88C2E;
+    --text:#1B2420; --muted:#566660; --faint:#85958E;
+    --accent:#B82235; --accent-soft:rgba(184,34,53,0.10); --on-accent:#FFFFFF;
+    --ok:#1E7B55; --ok-soft:rgba(30,123,85,0.12); --warn:#B88C2E; --warn-soft:rgba(184,140,46,0.14);
+    --danger:#B82235; --danger-soft:rgba(184,34,53,0.11);
+    --scrim:rgba(20,28,25,0.44); --nav-pad-bottom:94px;
+    --hero-bg:#FFFFFF; --hero-text:#1B2420; --hero-muted:#566660; --hero-strip-bg:linear-gradient(90deg,#B82235,#C89B3C);
+    --hero-ip-bg:#F2F5F8; --hero-ip-border:#D6E0EA; --hero-ip-text:#1B2420;
+  }
+  .phone-screen[data-skin="christmas"][data-mode="dark"] {
+    --canvas:#0D1211; --surface:rgba(20,26,24,0.84); --elevated:#171F1D; --inset:rgba(12,16,15,0.82);
+    --border:rgba(255,255,255,0.08); --border-strong:rgba(218,186,108,0.34); --gold:#D9B86A;
+    --text:#F3F5F4; --muted:#97A6A0; --faint:#65756F;
+    --accent:#CF3A4B; --accent-soft:rgba(207,58,75,0.18); --on-accent:#FFFFFF;
+    --ok:#31BA82; --ok-soft:rgba(49,186,130,0.15); --warn:#D9B86A; --warn-soft:rgba(217,184,106,0.15);
+    --danger:#E35B6A; --danger-soft:rgba(227,91,106,0.16);
+    --scrim:rgba(4,8,7,0.70); --nav-pad-bottom:94px; --on-ok:#062015;
+    --hero-bg:rgba(22,30,27,0.88); --hero-text:#F3F5F4; --hero-muted:#97A6A0; --hero-strip-bg:rgba(217,184,106,0.72);
+    --hero-ip-bg:rgba(11,16,14,0.72); --hero-ip-border:rgba(255,255,255,0.10); --hero-ip-text:#F3F5F4;
+  }
+  .phone-screen[data-skin="christmas"] .card,
+  .phone-screen[data-skin="christmas"] .room-card,
+  .phone-screen[data-skin="christmas"] .game-card,
+  .phone-screen[data-skin="christmas"] .idle-bar,
+  .phone-screen[data-skin="christmas"] .notice-card { border-radius: 22px; border: 1px solid var(--border); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 4px 16px rgba(15,28,24,0.05); backdrop-filter: blur(8px); }
+  .phone-screen[data-skin="christmas"] .hero-card { background: var(--hero-bg); border-radius: 22px; border: 1px solid var(--border-strong); box-shadow: 0 6px 20px rgba(15,28,24,0.08); }
+  .phone-screen[data-skin="christmas"] .hero-inner { padding: 0; gap: 0; }
+  .phone-screen[data-skin="christmas"] .code-chip { border-radius: 999px; border: 1px solid var(--border-strong); padding: 2px 9px 2px 6px; background: var(--warn-soft); }
+  .phone-screen[data-skin="christmas"] .code-chip-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+  .phone-screen[data-skin="christmas"] .btn,
+  .phone-screen[data-skin="christmas"] .icon-btn:not(.xs) { border-radius: 999px; }
+  .phone-screen[data-skin="christmas"] .brand-mark { border-radius: 50%; background: var(--accent); border: 1.5px solid var(--gold); }
+  .phone-screen[data-skin="christmas"] .segmented, .phone-screen[data-skin="christmas"] .seg-btn { border-radius: 999px; }
+  .phone-screen[data-skin="christmas"] .bottom-nav { position: absolute; left: 14px; right: 14px; bottom: 18px; height: 56px; border-radius: 999px; padding: 5px; gap: 4px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 26px rgba(0,0,0,0.12); backdrop-filter: blur(14px); }
+  .phone-screen[data-skin="christmas"] .nav-item { border-radius: 999px; }
+  .phone-screen[data-skin="christmas"] .nav-item.active { background: var(--accent); color: #FFF; }
+  .phone-screen[data-skin="christmas"] .sheet-panel { border-radius: 28px 28px 0 0; border-top: 2px solid var(--gold); }
+  .phone-screen[data-skin="christmas"] .dialog-panel { border-radius: 24px; border: 1px solid var(--border-strong); }
+
+  /* =====================================================================
+     3. SPRING FESTIVAL — 岁首新春 (Clean Plaque & Exploding Firecrackers)
+     ===================================================================== */
+  .phone-screen[data-skin="spring_festival"][data-mode="light"] {
+    --canvas:#FAF0DF; --surface:rgba(255,252,244,0.88); --elevated:#FFFBF2; --inset:#F2E4CC;
+    --border:#DEC69B; --border-strong:#C82824; --gold:#B8851E;
+    --text:#2A1410; --muted:#785245; --faint:#A67D6E;
+    --accent:#C81E24; --accent-soft:rgba(200,30,36,0.10); --on-accent:#FFF8E7;
+    --ok:#1B8256; --ok-soft:rgba(27,130,86,0.12); --warn:#B8851E; --warn-soft:rgba(184,133,30,0.14);
+    --danger:#B8191E; --danger-soft:rgba(184,25,30,0.11);
+    --scrim:rgba(38,14,12,0.46); --font-display:var(--font-serif);
+    --hero-bg:#FFFDF6; --hero-text:#2A1410; --hero-muted:#785245; --hero-strip-bg:linear-gradient(90deg,#C81E24,#C79222);
+    --hero-ip-bg:#F4E7CF; --hero-ip-border:#D6B67D; --hero-ip-text:#2A1410;
+  }
+  .phone-screen[data-skin="spring_festival"][data-mode="dark"] {
+    --canvas:#120D0E; --surface:rgba(26,20,21,0.84); --elevated:#21191A; --inset:rgba(15,11,12,0.84);
+    --border:rgba(255,255,255,0.08); --border-strong:rgba(220,174,88,0.34); --gold:#D9AE5C;
+    --text:#F6EFE6; --muted:#A89690; --faint:#766660;
+    --accent:#D63B35; --accent-soft:rgba(214,59,53,0.18); --on-accent:#FFF9F0;
+    --ok:#31BA82; --ok-soft:rgba(49,186,130,0.14); --warn:#D9AE5C; --warn-soft:rgba(217,174,92,0.15);
+    --danger:#E3554F; --danger-soft:rgba(227,85,79,0.16);
+    --scrim:rgba(8,3,4,0.72); --font-display:var(--font-serif); --on-ok:#062015;
+    --hero-bg:rgba(29,21,22,0.88); --hero-text:#F6EFE6; --hero-muted:#A89690; --hero-strip-bg:linear-gradient(90deg,rgba(214,59,53,0.85),rgba(217,174,92,0.72));
+    --hero-ip-bg:rgba(14,10,11,0.72); --hero-ip-border:rgba(255,255,255,0.10); --hero-ip-text:#F6EFE6;
+  }
+  .phone-screen[data-skin="spring_festival"] .card,
+  .phone-screen[data-skin="spring_festival"] .room-card,
+  .phone-screen[data-skin="spring_festival"] .game-card,
+  .phone-screen[data-skin="spring_festival"] .idle-bar,
+  .phone-screen[data-skin="spring_festival"] .notice-card { border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 3px 12px rgba(60,18,14,0.06); }
+  .phone-screen[data-skin="spring_festival"] .hero-card { background: var(--hero-bg); border-radius: 8px; border: 1px solid var(--border-strong); box-shadow: 0 6px 18px rgba(60,18,14,0.08); }
+  .phone-screen[data-skin="spring_festival"] .hero-inner { padding: 0; gap: 0; }
+  .phone-screen[data-skin="spring_festival"] .code-chip { border-radius: 4px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+  .phone-screen[data-skin="spring_festival"] .btn, .phone-screen[data-skin="spring_festival"] .icon-btn:not(.xs) { border-radius: 7px; }
+  .phone-screen[data-skin="spring_festival"] .brand-mark { border-radius: 8px; background: var(--accent); border: 1.5px solid var(--gold); }
+  .phone-screen[data-skin="spring_festival"] .bottom-nav { background: var(--surface); border-top: 2px solid var(--accent); padding: 7px 14px 20px; gap: 10px; }
+  .phone-screen[data-skin="spring_festival"] .nav-item { height: 45px; border-radius: 7px; font-family: var(--font-serif); font-size: 13px; }
+  .phone-screen[data-skin="spring_festival"] .nav-item.active { background: var(--accent); color: #FFF8E7; }
+  .phone-screen[data-skin="spring_festival"] .sheet-panel { border-radius: 14px 14px 0 0; border-top: 2px solid var(--accent); }
+  .phone-screen[data-skin="spring_festival"] .dialog-panel { border-radius: 10px; border: 1px solid var(--border-strong); }
+
+  /* =====================================================================
+     4. LANTERN FESTIVAL — 上元花灯 (Clean Warm Paper & Lantern Beam)
+     ===================================================================== */
+  .phone-screen[data-skin="lantern_festival"][data-mode="light"] {
+    --canvas:#FAF0DD; --surface:rgba(255,249,237,0.88); --elevated:#FFF9EE; --inset:#F2E2C7;
+    --border:#E0C188; --border-strong:#D48914; --wood:#5C331A;
+    --text:#291811; --muted:#78533E; --faint:#A68068;
+    --accent:#DD4E26; --accent-soft:rgba(221,78,38,0.11); --on-accent:#FFF9F2;
+    --ok:#228562; --ok-soft:rgba(34,133,98,0.12); --warn:#C87D10; --warn-soft:rgba(200,125,16,0.15);
+    --danger:#CF3629; --danger-soft:rgba(207,54,41,0.11);
+    --scrim:rgba(38,22,12,0.46); --nav-pad-bottom:96px;
+    --hero-bg:#FFF9EE; --hero-text:#291811; --hero-muted:#78533E; --hero-strip-bg:linear-gradient(90deg,#DD4E26,#E5A132);
+    --hero-ip-bg:#F3E4CA; --hero-ip-border:#DFBE86; --hero-ip-text:#291811;
+  }
+  .phone-screen[data-skin="lantern_festival"][data-mode="dark"] {
+    --canvas:#110F14; --surface:rgba(24,21,28,0.84); --elevated:#1E1A24; --inset:rgba(13,11,16,0.84);
+    --border:rgba(255,255,255,0.08); --border-strong:rgba(235,178,76,0.34); --wood:#201A16;
+    --text:#F5F0E9; --muted:#A69BA8; --faint:#736875;
+    --accent:#E66A3E; --accent-soft:rgba(230,106,62,0.18); --on-accent:#FFF9F2;
+    --ok:#31BA82; --ok-soft:rgba(49,186,130,0.15); --warn:#E5B252; --warn-soft:rgba(229,178,82,0.15);
+    --danger:#E35B5B; --danger-soft:rgba(227,91,91,0.16);
+    --scrim:rgba(6,4,10,0.72); --nav-pad-bottom:96px; --on-ok:#062116;
+    --hero-bg:rgba(27,23,31,0.88); --hero-text:#F5F0E9; --hero-muted:#A69BA8; --hero-strip-bg:rgba(229,178,82,0.76);
+    --hero-ip-bg:rgba(12,10,15,0.74); --hero-ip-border:rgba(255,255,255,0.10); --hero-ip-text:#F5F0E9;
+  }
+  .phone-screen[data-skin="lantern_festival"] .card,
+  .phone-screen[data-skin="lantern_festival"] .room-card,
+  .phone-screen[data-skin="lantern_festival"] .game-card,
+  .phone-screen[data-skin="lantern_festival"] .idle-bar,
+  .phone-screen[data-skin="lantern_festival"] .notice-card { border-radius: 6px; border: 1px solid var(--border); box-shadow: 0 3px 12px rgba(100,48,18,0.06); }
+  .phone-screen[data-skin="lantern_festival"] .hero-card { background: var(--hero-bg); border-radius: 8px; border: 1px solid var(--border-strong); box-shadow: 0 6px 18px rgba(100,48,18,0.08); }
+  .phone-screen[data-skin="lantern_festival"] .hero-inner { padding: 0; gap: 0; }
+  .phone-screen[data-skin="lantern_festival"] .code-chip { border-radius: 3px; border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--warn-soft); }
+  .phone-screen[data-skin="lantern_festival"] .btn-primary { border-radius: 10px; }
+  .phone-screen[data-skin="lantern_festival"] .brand-mark { border-radius: 12px; background: var(--accent); }
+  .phone-screen[data-skin="lantern_festival"] .bottom-nav { position: absolute; left: 14px; right: 14px; bottom: 18px; height: 56px; border-radius: 14px; background: var(--wood); border: 1px solid var(--border-strong); padding: 5px; gap: 5px; box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
+  .phone-screen[data-skin="lantern_festival"] .nav-item { border-radius: 9px; color: rgba(255,236,204,0.68); }
+  .phone-screen[data-skin="lantern_festival"] .nav-item.active { background: var(--accent); color: #FFF8EE; }
+  .phone-screen[data-skin="lantern_festival"] .sheet-panel { border-radius: 16px 16px 0 0; border-top: 2px solid var(--warn); }
+  .phone-screen[data-skin="lantern_festival"] .dialog-panel { border-radius: 12px; border: 1px solid var(--border-strong); }
+
+  /* =====================================================================
+     5. QINGMING — 春山烟雨 (Clean Celadon & Misty Jiangnan Rain)
+     ===================================================================== */
+  .phone-screen[data-skin="qingming"][data-mode="light"] {
+    --canvas:#EBF3EE; --surface:rgba(252,254,252,0.84); --elevated:#F8FCFA; --inset:#E0ECE4;
+    --border:#BDD2C5; --border-strong:#6D9D86; --petal:#D87082;
+    --text:#172621; --muted:#506B62; --faint:#7F998F;
+    --accent:#268265; --accent-soft:rgba(38,130,101,0.10); --on-accent:#FFFFFF;
+    --ok:#2E915F; --ok-soft:rgba(46,145,95,0.11); --warn:#D87082; --warn-soft:rgba(216,112,130,0.14);
+    --danger:#C94B5A; --danger-soft:rgba(201,75,90,0.12);
+    --scrim:rgba(22,38,32,0.40); --font-display:var(--font-serif);
+    --hero-bg:rgba(250,253,251,0.88); --hero-text:#152A23; --hero-muted:#4B6B60; --hero-strip-bg:#268265;
+    --hero-ip-bg:transparent; --hero-ip-border:var(--accent); --hero-ip-text:#155C45;
+  }
+  .phone-screen[data-skin="qingming"][data-mode="dark"] {
+    --canvas:#0D1311; --surface:rgba(19,27,24,0.82); --elevated:#16211D; --inset:rgba(11,16,14,0.82);
+    --border:rgba(255,255,255,0.08); --border-strong:rgba(66,184,144,0.34); --petal:#DE8F9F;
+    --text:#EEF4F1; --muted:#93A8A0; --faint:#627870;
+    --accent:#3BB088; --accent-soft:rgba(59,176,136,0.16); --on-accent:#052118;
+    --ok:#43BD81; --ok-soft:rgba(67,189,129,0.15); --warn:#DE8F9F; --warn-soft:rgba(222,143,159,0.16);
+    --danger:#DE6372; --danger-soft:rgba(222,99,114,0.16);
+    --scrim:rgba(4,10,8,0.68); --font-display:var(--font-serif); --on-ok:#062114;
+    --hero-bg:rgba(22,31,28,0.88); --hero-text:#EEF4F1; --hero-muted:#93A8A0; --hero-strip-bg:rgba(59,176,136,0.72);
+    --hero-ip-bg:transparent; --hero-ip-border:rgba(59,176,136,0.55); --hero-ip-text:#8CE2C3;
+  }
+  .phone-screen[data-skin="qingming"] .card,
+  .phone-screen[data-skin="qingming"] .room-card,
+  .phone-screen[data-skin="qingming"] .game-card,
+  .phone-screen[data-skin="qingming"] .idle-bar,
+  .phone-screen[data-skin="qingming"] .notice-card { border-radius: 20px 5px 20px 5px; border: 1px solid var(--border); box-shadow: 0 3px 12px rgba(28,80,64,0.05); backdrop-filter: blur(6px); }
+  .phone-screen[data-skin="qingming"] .hero-card { background: var(--hero-bg); border-radius: 20px 5px 20px 5px; border: 1px solid var(--border-strong); backdrop-filter: blur(6px); }
+  .phone-screen[data-skin="qingming"] .hero-inner { padding: 0; gap: 0; }
+  .phone-screen[data-skin="qingming"] .hero-ip-tray { border: none; border-bottom: 1.5px solid var(--hero-ip-border); border-radius: 0; padding: 4px 2px 6px; }
+  .phone-screen[data-skin="qingming"] .code-chip { border-radius: 10px 3px 10px 3px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border); }
+  .phone-screen[data-skin="qingming"] .btn { border-radius: 14px 4px 14px 4px; border: 1px solid var(--border-strong); }
+  .phone-screen[data-skin="qingming"] .btn-primary { border-color: transparent; }
+  .phone-screen[data-skin="qingming"] .icon-btn:not(.xs) { border-radius: 12px 4px 12px 4px; }
+  .phone-screen[data-skin="qingming"] .brand-mark { border-radius: 18px 5px 18px 5px; background: var(--accent); }
+  .phone-screen[data-skin="qingming"] .segmented { border-radius: 14px 4px 14px 4px; }
+  .phone-screen[data-skin="qingming"] .seg-btn { border-radius: 11px 3px 11px 3px; }
+  .phone-screen[data-skin="qingming"] .bottom-nav { background: var(--surface); border-top: 1px solid var(--border); padding: 4px 18px 20px; height: 68px; gap: 8px; backdrop-filter: blur(10px); }
+  .phone-screen[data-skin="qingming"] .nav-item { flex-direction: column; gap: 3px; font-family: var(--font-serif); font-size: 11.5px; color: var(--faint); }
+  .phone-screen[data-skin="qingming"] .nav-item.active { color: var(--accent); }
+  .phone-screen[data-skin="qingming"] .nav-item.active::after { content: ""; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 32px; height: 2px; border-radius: 99px; background: var(--accent); }
+  .phone-screen[data-skin="qingming"] .sheet-panel { border-radius: 26px 8px 0 0; border-top: 1.5px solid var(--accent); }
+  .phone-screen[data-skin="qingming"] .dialog-panel { border-radius: 22px 6px 22px 6px; border: 1px solid var(--border-strong); }
+
+  /* =====================================================================
+     6. DRAGON BOAT — 艾香端阳 (Clean Folded Reed & River Dragon Boat)
+     ===================================================================== */
+  .phone-screen[data-skin="dragon_boat"][data-mode="light"] {
+    --canvas:#ECF3E8; --surface:rgba(252,254,249,0.88); --elevated:#F9FDF6; --inset:#DFEBDA;
+    --border:#ABC4A5; --border-strong:#1B7D56; --gold:#D68516;
+    --text:#15241A; --muted:#4E6957; --faint:#7C9885;
+    --accent:#167A52; --accent-soft:rgba(22,122,82,0.11); --on-accent:#FFFFFF;
+    --ok:#1F8E60; --ok-soft:rgba(31,142,96,0.12); --warn:#D68516; --warn-soft:rgba(214,133,22,0.15);
+    --danger:#D63E31; --danger-soft:rgba(214,62,49,0.12);
+    --scrim:rgba(16,32,22,0.46); --nav-pad-bottom:112px;
+    --hero-bg:#FCFEF9; --hero-text:#15241A; --hero-muted:#4E6957;
+    --hero-ip-bg:#E1ECDC; --hero-ip-border:#A9C3A3; --hero-ip-text:#15241A;
+    --five-cord:linear-gradient(90deg,#1B7D56 0% 20%,#D68516 20% 40%,#D9463A 40% 60%,#2563EB 60% 80%,#E5DEC9 80% 100%);
+  }
+  .phone-screen[data-skin="dragon_boat"][data-mode="dark"] {
+    --canvas:#0C1310; --surface:rgba(19,27,23,0.84); --elevated:#16221C; --inset:rgba(10,16,13,0.84);
+    --border:rgba(255,255,255,0.08); --border-strong:rgba(52,201,140,0.34); --gold:#E6AE4A;
+    --text:#EEF4F0; --muted:#93A89C; --faint:#62786B;
+    --accent:#2AB57F; --accent-soft:rgba(42,181,127,0.16); --on-accent:#052116;
+    --ok:#34C98E; --ok-soft:rgba(52,201,142,0.14); --warn:#E6AE4A; --warn-soft:rgba(230,174,74,0.15);
+    --danger:#E56055; --danger-soft:rgba(229,96,85,0.15);
+    --scrim:rgba(4,10,7,0.70); --on-ok:#052116; --nav-pad-bottom:112px;
+    --hero-bg:rgba(21,30,26,0.88); --hero-text:#EEF4F0; --hero-muted:#93A89C;
+    --hero-ip-bg:rgba(10,16,13,0.72); --hero-ip-border:rgba(255,255,255,0.10); --hero-ip-text:#EEF4F0;
+    --five-cord:linear-gradient(90deg,#2AB57F 0% 20%,#E6AE4A 20% 40%,#E56055 40% 60%,#4D8EFF 60% 80%,#C9C4B4 80% 100%);
+  }
+  .phone-screen[data-skin="dragon_boat"] .card,
+  .phone-screen[data-skin="dragon_boat"] .room-card,
+  .phone-screen[data-skin="dragon_boat"] .game-card,
+  .phone-screen[data-skin="dragon_boat"] .idle-bar,
+  .phone-screen[data-skin="dragon_boat"] .notice-card { border-radius: 14px 2px 14px 14px; border: 1px solid var(--border); box-shadow: 0 3px 10px rgba(16,89,59,0.06); backdrop-filter: blur(4px); }
+  .phone-screen[data-skin="dragon_boat"] .room-card::before { content: ""; position: absolute; top: 0; right: 0; width: 0; height: 0; border-style: solid; border-width: 0 10px 10px 0; border-color: transparent var(--accent) transparent transparent; opacity: 0.65; pointer-events: none; }
+  .phone-screen[data-skin="dragon_boat"] .hero-card { background: var(--hero-bg); border-radius: 14px 2px 14px 14px; border: 1px solid var(--border-strong); box-shadow: 0 6px 16px rgba(14,75,51,0.08); }
+  .phone-screen[data-skin="dragon_boat"] .hero-inner { padding: 0; gap: 0; }
+  .phone-screen[data-skin="dragon_boat"] .hero-strip { height: 3px; background: var(--five-cord); }
+  .phone-screen[data-skin="dragon_boat"] .code-chip { border-radius: 3px; border: 1px solid var(--accent); background: var(--accent-soft); }
+  .phone-screen[data-skin="dragon_boat"] .code-chip-dot { display: inline-block; width: 5px; height: 5px; transform: rotate(45deg); background: var(--warn); }
+  .phone-screen[data-skin="dragon_boat"] .btn, .phone-screen[data-skin="dragon_boat"] .icon-btn:not(.xs) { border-radius: 10px 2px 10px 2px; }
+  .phone-screen[data-skin="dragon_boat"] .brand-mark { border-radius: 14px 3px 14px 14px; }
+  .phone-screen[data-skin="dragon_boat"] .bottom-nav { background: var(--surface); padding: 9px 12px 21px; gap: 8px; border-top: 3px solid transparent; border-image: var(--five-cord) 1; }
+  .phone-screen[data-skin="dragon_boat"] .nav-item { height: 43px; border-radius: 12px 3px 12px 3px; }
+  .phone-screen[data-skin="dragon_boat"] .nav-item.active { background: var(--accent); color: var(--on-accent); }
+  .phone-screen[data-skin="dragon_boat"] .sheet-panel { border-radius: 18px 4px 0 0; border-top: 3px solid transparent; border-image: var(--five-cord) 1; }
+  .phone-screen[data-skin="dragon_boat"] .dialog-panel { border-radius: 14px 2px 14px 14px; border-top: 3px solid transparent; border-image: var(--five-cord) 1; }
+
+  /* =====================================================================
+     7. ZHONGYUAN — 河灯寄思 (Clean Twilight Silk & Hanging Lantern)
+     ===================================================================== */
+  .phone-screen[data-skin="zhongyuan"][data-mode="light"] {
+    --canvas:#EFEBF8; --surface:rgba(253,251,255,0.88); --elevated:#FBF9FF; --inset:#E6E1F3;
+    --border:#CFC4E4; --border-strong:#7B68B8; --lotus:#D48728;
+    --text:#1E1930; --muted:#635A7E; --faint:#9087AB;
+    --accent:#5A48A0; --accent-soft:rgba(90,72,160,0.11); --on-accent:#FFFFFF;
+    --ok:#248573; --ok-soft:rgba(36,133,115,0.12); --warn:#D48728; --warn-soft:rgba(212,135,40,0.15);
+    --danger:#C94B5E; --danger-soft:rgba(201,75,94,0.11);
+    --scrim:rgba(22,18,38,0.44); --nav-pad-bottom:96px; --font-display:var(--font-serif);
+    --hero-bg:#FDFBFF; --hero-text:#1E1930; --hero-muted:#635A7E; --hero-strip-bg:linear-gradient(90deg,#5A48A0,#DE8E2E);
+    --hero-ip-bg:#ECE7F6; --hero-ip-border:#CFC4E4; --hero-ip-text:#1E1930;
+  }
+  .phone-screen[data-skin="zhongyuan"][data-mode="dark"] {
+    --canvas:#0E0D15; --surface:rgba(22,20,31,0.84); --elevated:#1A1826; --inset:rgba(12,11,18,0.84);
+    --border:rgba(255,255,255,0.08); --border-strong:rgba(235,176,88,0.34); --lotus:#E5AA52;
+    --text:#F2F0F8; --muted:#A19AB5; --faint:#6F6882;
+    --accent:#8C7DE0; --accent-soft:rgba(140,125,224,0.18); --on-accent:#110D26;
+    --ok:#3BC0A6; --ok-soft:rgba(59,192,166,0.15); --warn:#E5AA52; --warn-soft:rgba(229,170,82,0.15);
+    --danger:#DE6275; --danger-soft:rgba(222,98,117,0.16);
+    --scrim:rgba(4,3,12,0.72); --nav-pad-bottom:96px; --font-display:var(--font-serif); --on-ok:#06211C;
+    --hero-bg:rgba(25,22,36,0.88); --hero-text:#F2F0F8; --hero-muted:#A19AB5; --hero-strip-bg:rgba(229,170,82,0.70);
+    --hero-ip-bg:rgba(12,11,18,0.74); --hero-ip-border:rgba(255,255,255,0.10); --hero-ip-text:#F2F0F8;
+  }
+  .phone-screen[data-skin="zhongyuan"] .card,
+  .phone-screen[data-skin="zhongyuan"] .room-card,
+  .phone-screen[data-skin="zhongyuan"] .game-card,
+  .phone-screen[data-skin="zhongyuan"] .idle-bar,
+  .phone-screen[data-skin="zhongyuan"] .notice-card { border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(30,22,60,0.06); backdrop-filter: blur(8px); }
+  .phone-screen[data-skin="zhongyuan"] .hero-card { background: var(--hero-bg); border-radius: 22px; border: 1px solid var(--border-strong); box-shadow: 0 6px 20px rgba(30,22,60,0.08); }
+  .phone-screen[data-skin="zhongyuan"] .hero-inner { padding: 0; gap: 0; }
+  .phone-screen[data-skin="zhongyuan"] .code-chip { border-radius: 999px; background: var(--warn-soft); border: 1px solid var(--border-strong); padding: 2px 9px 2px 6px; }
+  .phone-screen[data-skin="zhongyuan"] .code-chip-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--lotus); }
+  .phone-screen[data-skin="zhongyuan"] .btn, .phone-screen[data-skin="zhongyuan"] .icon-btn:not(.xs) { border-radius: 999px; }
+  .phone-screen[data-skin="zhongyuan"] .brand-mark { border-radius: 50%; background: var(--accent); color: #FFF; }
+  .phone-screen[data-skin="zhongyuan"] .segmented, .phone-screen[data-skin="zhongyuan"] .seg-btn { border-radius: 999px; }
+  .phone-screen[data-skin="zhongyuan"] .bottom-nav { position: absolute; left: 16px; right: 16px; bottom: 18px; height: 56px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); padding: 5px; gap: 5px; backdrop-filter: blur(12px); }
+  .phone-screen[data-skin="zhongyuan"] .nav-item { border-radius: 17px; font-family: var(--font-serif); }
+  .phone-screen[data-skin="zhongyuan"] .nav-item.active { background: var(--accent-soft); color: var(--text); box-shadow: inset 0 -2px 0 var(--lotus); }
+  .phone-screen[data-skin="zhongyuan"] .sheet-panel { border-radius: 26px 26px 0 0; border-top: 2px solid var(--lotus); }
+  .phone-screen[data-skin="zhongyuan"] .dialog-panel { border-radius: 22px; border: 1px solid var(--border-strong); }
+
+  /* =====================================================================
+     8. MID-AUTUMN — 桂影明月 (Clean Lunar Arch & Drifting Moon)
+     ===================================================================== */
+  .phone-screen[data-skin="mid_autumn"][data-mode="light"] {
+    --canvas:#F8F1E2; --surface:rgba(255,253,245,0.88); --elevated:#FFFBF0; --inset:#EFE3CA;
+    --border:#DAC28E; --border-strong:#C08716; --gold:#B88012;
+    --text:#221A10; --muted:#6D5E47; --faint:#9B8B72;
+    --accent:#BF7C0E; --accent-soft:rgba(191,124,14,0.11); --on-accent:#FFFDF5;
+    --ok:#218560; --ok-soft:rgba(33,133,96,0.12); --warn:#26498A; --warn-soft:rgba(38,73,138,0.12);
+    --danger:#CA3F39; --danger-soft:rgba(202,63,57,0.11);
+    --scrim:rgba(28,22,12,0.44); --nav-pad-bottom:96px; --font-display:var(--font-serif);
+    --hero-bg:#FFFDF6; --hero-text:#221A10; --hero-muted:#6D5E47; --hero-strip-bg:linear-gradient(90deg,#21325C,#C88914);
+    --hero-ip-bg:#F1E6CE; --hero-ip-border:#D6BC83; --hero-ip-text:#221A10;
+  }
+  .phone-screen[data-skin="mid_autumn"][data-mode="dark"] {
+    --canvas:#0C1018; --surface:rgba(19,24,34,0.84); --elevated:#161C29; --inset:rgba(10,13,20,0.84);
+    --border:rgba(255,255,255,0.08); --border-strong:rgba(232,182,78,0.34); --gold:#E8B64E;
+    --text:#F5F2EA; --muted:#9BA5B8; --faint:#68738A;
+    --accent:#E8B64E; --accent-soft:rgba(232,182,78,0.16); --on-accent:#221502;
+    --ok:#31BA82; --ok-soft:rgba(49,186,130,0.15); --warn:#78ABF5; --warn-soft:rgba(120,171,245,0.15);
+    --danger:#E36058; --danger-soft:rgba(227,96,88,0.15);
+    --scrim:rgba(4,7,14,0.72); --nav-pad-bottom:96px; --font-display:var(--font-serif); --on-ok:#062116;
+    --hero-bg:rgba(22,28,40,0.88); --hero-text:#F5F2EA; --hero-muted:#9BA5B8; --hero-strip-bg:rgba(232,182,78,0.72);
+    --hero-ip-bg:rgba(10,13,20,0.74); --hero-ip-border:rgba(255,255,255,0.10); --hero-ip-text:#F5F2EA;
+  }
+  .phone-screen[data-skin="mid_autumn"] .card,
+  .phone-screen[data-skin="mid_autumn"] .room-card,
+  .phone-screen[data-skin="mid_autumn"] .game-card,
+  .phone-screen[data-skin="mid_autumn"] .idle-bar,
+  .phone-screen[data-skin="mid_autumn"] .notice-card { border-radius: 22px; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(18,22,38,0.06); backdrop-filter: blur(6px); }
+  .phone-screen[data-skin="mid_autumn"] .hero-card { background: var(--hero-bg); border-radius: 22px; border: 1px solid var(--border-strong); box-shadow: 0 6px 20px rgba(18,22,38,0.08); }
+  .phone-screen[data-skin="mid_autumn"] .hero-inner { padding: 0; gap: 0; }
+  .phone-screen[data-skin="mid_autumn"] .code-chip { border-radius: 999px; border: 1px solid var(--border-strong); background: var(--accent-soft); padding: 2px 9px; }
+  .phone-screen[data-skin="mid_autumn"] .btn, .phone-screen[data-skin="mid_autumn"] .icon-btn:not(.xs) { border-radius: 999px; }
+  .phone-screen[data-skin="mid_autumn"] .brand-mark { border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+  .phone-screen[data-skin="mid_autumn"] .segmented, .phone-screen[data-skin="mid_autumn"] .seg-btn { border-radius: 999px; }
+  .phone-screen[data-skin="mid_autumn"] .bottom-nav { position: absolute; left: 14px; right: 14px; bottom: 18px; height: 56px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); padding: 5px; gap: 5px; backdrop-filter: blur(10px); }
+  .phone-screen[data-skin="mid_autumn"] .nav-item { border-radius: 999px; font-family: var(--font-serif); }
+  .phone-screen[data-skin="mid_autumn"] .nav-item.active { background: var(--accent); color: var(--on-accent); }
+  .phone-screen[data-skin="mid_autumn"] .sheet-panel { border-radius: 28px 28px 0 0; border-top: 2px solid var(--gold); }
+  .phone-screen[data-skin="mid_autumn"] .dialog-panel { border-radius: 24px; border: 1px solid var(--border-strong); }
+
+  /* Minimalist Dark Mode Normalization Across All 8 Skins */
+  .phone-screen[data-mode="dark"] .card,
+  .phone-screen[data-mode="dark"] .room-card,
+  .phone-screen[data-mode="dark"] .game-card,
+  .phone-screen[data-mode="dark"] .idle-bar,
+  .phone-screen[data-mode="dark"] .notice-card,
+  .phone-screen[data-mode="dark"] .hero-card {
+    box-shadow: none;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .phone-screen[data-mode="dark"] .sheet-panel,
+  .phone-screen[data-mode="dark"] .dialog-panel {
+    background: var(--elevated);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  }
+  .phone-screen[data-mode="dark"] .btn,
+  .phone-screen[data-mode="dark"] .icon-btn:not(.xs) { box-shadow: none; }
+  .phone-screen[data-mode="dark"] .bottom-nav { box-shadow: none; }
+  .phone-screen[data-mode="dark"][data-skin="default"] .bottom-nav { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+  .phone-screen[data-mode="dark"][data-skin="default"] .nav-item { box-shadow: none; border-width: 1px; }
+</style>
+</head>
+<body>
+  <header class="wb-header" id="wbHeader"></header>
+  <main class="wb-stage" id="wbStage"></main>
+
+<script>
+(function () {
+  'use strict';
+
+  const UI_ICONS = {
+    add: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    keyJoin: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M5 12h9M10.5 8.5 14 12l-3.5 3.5"/></svg>',
+    refresh: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.8"/><path d="M19 3.5v3.7h-3.8"/></svg>',
+    copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="10" height="11" rx="1.5"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>',
+    join: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l11 7-11 7V5z"/></svg>',
+    connected: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5L19 7"/></svg>',
+    leave: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M10 12h10M16.5 8.5L20 12l-3.5 3.5"/></svg>',
+    stop: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+    lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>',
+    kick: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="3.5"/><path d="M3.5 19a6.5 5 0 0 1 12 0M16.5 9.5L21 14M21 9.5L16.5 14"/></svg>',
+    close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    chevron: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+    spark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 6.2L21 12l-6.6 2.8L12 21l-2.4-6.2L3 12l6.6-2.8L12 3z"/></svg>',
+    wifi: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/></svg>',
+    battery: '<svg width="20" height="11" viewBox="0 0 24 12" fill="none"><rect x="1" y="1" width="19" height="10" rx="2.5" stroke="currentColor" stroke-width="1.6" opacity="0.8"/><rect x="3" y="3" width="15" height="6" rx="1.2" fill="currentColor"/><path d="M22 4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/></svg>',
+    terraria: '<svg width="46" height="46" viewBox="0 0 46 46" fill="none"><rect width="46" height="46" rx="12" fill="#1E3A2F"/><rect x="10" y="26" width="26" height="12" rx="2" fill="#7A4E2D"/><rect x="10" y="23" width="26" height="6" rx="1.5" fill="#46A758"/><path d="M23 9l6 9h-3.5l4.5 6H16l4.5-6H17l6-9z" fill="#2DD47C"/><circle cx="23" cy="12" r="1.4" fill="#FDE68A"/></svg>',
+    stardew: '<svg width="46" height="46" viewBox="0 0 46 46" fill="none"><rect width="46" height="46" rx="12" fill="#2C4A7A"/><path d="M0 30h46v16H0z" fill="#4F8A43"/><circle cx="23" cy="22" r="10" fill="#F59E0B"/><path d="M23 11l2.8 5.6L32 17.6l-4.5 4.2 1.1 6-5.6-3-5.6 3 1.1-6L14 17.6l6.2-1L23 11z" fill="#FEF08A"/></svg>',
+    defaultApp: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6" opacity="0.7"/></svg>'
+  };
+
+  /* ==================== 8 Distinct Swaying Top-Right Hanging Ornaments ==================== */
+  const HANG_SVGS = {
+    default: '<svg width="38" height="82" viewBox="0 0 38 82" fill="none"><line x1="19" y1="0" x2="19" y2="26" stroke="#B8A98E" stroke-width="2"/><rect x="8" y="24" width="22" height="30" rx="5" fill="#E84C3D" stroke="#B83226" stroke-width="1.8"/><rect x="12" y="30" width="14" height="10" rx="2" fill="#FFFDF8"/><circle cx="15" cy="46" r="2.2" fill="#F5B43B"/><circle cx="23" cy="46" r="2.2" fill="#1F9D6B"/><path d="M19 54v12" stroke="#B83226" stroke-width="2"/><circle cx="19" cy="69" r="3.5" fill="#F5B43B"/></svg>',
+    christmas: '<svg width="42" height="88" viewBox="0 0 42 88" fill="none"><line x1="21" y1="0" x2="21" y2="26" stroke="#C82B3B" stroke-width="2.2"/><ellipse cx="15" cy="28" rx="6" ry="3.6" fill="#1E7B55" transform="rotate(-28 15 28)"/><ellipse cx="27" cy="28" rx="6" ry="3.6" fill="#1E7B55" transform="rotate(28 27 28)"/><circle cx="21" cy="29" r="3" fill="#C82B3B"/><path d="M21 33c-8 0-11 10-12 18h24c-1-8-4-18-12-18z" fill="#E5B94E" stroke="#A67A1E" stroke-width="1.5"/><circle cx="21" cy="54" r="3.2" fill="#C28E28"/></svg>',
+    spring_festival: '<svg width="42" height="96" viewBox="0 0 42 96" fill="none"><line x1="21" y1="0" x2="21" y2="18" stroke="#C79222" stroke-width="2"/><rect x="14" y="18" width="14" height="4.5" rx="1.5" fill="#E5B85A"/><ellipse cx="21" cy="39" rx="14" ry="17" fill="#D62828" stroke="#E5B85A" stroke-width="1.8"/><path d="M21 22v34M13 24c-3 8-3 22 0 30M29 24c3 8 3 22 0 30" stroke="#F4C868" stroke-width="1" opacity="0.72"/><rect x="14" y="55" width="14" height="4.5" rx="1.5" fill="#E5B85A"/><path d="M21 59.5V82M18 68l-2 15M24 68l2 15" stroke="#D62828" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="64" r="2.6" fill="#F4C868"/></svg>',
+    lantern_festival: '<svg width="42" height="96" viewBox="0 0 42 96" fill="none"><line x1="21" y1="0" x2="21" y2="16" stroke="#B86B22" stroke-width="1.8"/><path d="M13 18h16l4 6v24l-4 6H13l-4-6V24l4-6z" fill="#FF9A3C" stroke="#5C331A" stroke-width="1.8"/><path d="M15 18l-2 30M27 18l2 30" stroke="#FFE29E" stroke-width="1" opacity="0.75"/><rect x="18.5" y="54" width="5" height="22" rx="1" fill="#E0532C" stroke="#F7BE4F" stroke-width="1"/><path d="M21 76v10" stroke="#D48914" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    qingming: '<svg width="44" height="96" viewBox="0 0 44 96" fill="none"><path d="M26 0C22 20 18 36 22 58" stroke="#2F9460" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="18" cy="18" rx="6" ry="2.2" fill="#48B880" transform="rotate(-30 18 18)"/><ellipse cx="26" cy="28" rx="6" ry="2.2" fill="#48B880" transform="rotate(32 26 28)"/><ellipse cx="17" cy="40" rx="5.5" ry="2" fill="#EC8FA0" transform="rotate(-24 17 40)"/><path d="M22 56l11 11-11 13-11-13 11-11z" fill="#FAFDFB" stroke="#268265" stroke-width="1.6"/><path d="M22 56v24M11 67h22" stroke="#D87082" stroke-width="1.1"/><path d="M22 80c0 6-4 8-2 13" stroke="#268265" stroke-width="1.3" fill="none"/></svg>',
+    dragon_boat: '<svg width="44" height="94" viewBox="0 0 44 94" fill="none"><line x1="22" y1="0" x2="22" y2="26" stroke="#D68516" stroke-width="2"/><path d="M22 24l15 26H7L22 24z" fill="#1F8E60" stroke="#10593B" stroke-width="1.8" stroke-linejoin="round"/><path d="M22 24l-5 26M14 38h16" stroke="#E5DEC9" stroke-width="1.8" stroke-linecap="round"/><path d="M22 50v10" stroke="#D9463A" stroke-width="2"/><circle cx="22" cy="54" r="3" fill="#D68516"/><path d="M22 60v20M18 62l-2 18M26 62l2 18" stroke="#D9463A" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    zhongyuan: '<svg width="42" height="96" viewBox="0 0 42 96" fill="none"><line x1="21" y1="0" x2="21" y2="18" stroke="#8E7EE6" stroke-width="1.8"/><path d="M12 20h18l-2 6H14l-2-6z" fill="#5A48A0"/><path d="M11 26c0 12 4 24 10 26 6-2 10-14 10-26H11z" fill="#F5AE4C" opacity="0.92" stroke="#5A48A0" stroke-width="1.6"/><path d="M21 26v26" stroke="#FFF2C6" stroke-width="1.1"/><circle cx="21" cy="39" r="4.5" fill="#FFF3C8" opacity="0.85"/><path d="M21 52v26M18 58l-2 16M24 58l2 16" stroke="#8E7EE6" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    mid_autumn: '<svg width="44" height="94" viewBox="0 0 44 94" fill="none"><line x1="22" y1="0" x2="22" y2="24" stroke="#C88914" stroke-width="1.8"/><circle cx="15" cy="18" r="2.2" fill="#F2B84B"/><circle cx="29" cy="14" r="2" fill="#F2B84B"/><circle cx="22" cy="40" r="15" fill="#F5C35C" stroke="#945D08" stroke-width="1.8"/><path d="M17 44v-7l5 4.2 5-4.2v7" stroke="#6E4406" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 31v3.5M24 31v3.5" stroke="#6E4406" stroke-width="1.6" stroke-linecap="round"/><path d="M22 55v24M19 60l-1.5 16M25 60l1.5 16" stroke="#C88914" stroke-width="1.8" stroke-linecap="round"/></svg>'
+  };
+
+  /* ==================== 8 Distinct Themes Metadata ==================== */
+  const SKIN_LIST = ['default', 'christmas', 'spring_festival', 'lantern_festival', 'qingming', 'dragon_boat', 'zhongyuan', 'mid_autumn'];
+  const SKINS = {
+    default: {
+      id: 'default', name: '暖感掌机', archName: 'Pocket Cartridge', badge: '默认',
+      tagline: 'N2N 虚拟局域网联机 · 安全直连', stripe: 'ACTIVE LINK', windowText: '非节日窗口',
+      desc: '仅默认主题保留掌机硬件语言，叠加轻盈飘落的像素方块微粒与摇晃小吊牌挂件。',
+      arch: { card: '18px 描边 + 3px 硬底边', hero: '卡带彩色顶条 + LCD IP 框', fx: '点阵底 + 像素方块飘落', hang: '掌机小挂件吊牌摇晃' },
+      colors: { light: { canvas: '#F4EFE4', surface: '#FFFDF8', accent: '#E84C3D', ok: '#1F9D6B', warn: '#D98A14', lip: '#D4C8B4' }, dark: { canvas: '#17191F', surface: '#22262F', accent: '#FF5B4D', ok: '#2CD18E', warn: '#F5B43B', lip: '#0C0E12' } },
+      tabNames: { room: '小屋', game: '手柄', settings: '齿轮' },
+      brandSvg: '<svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M6 23V9.5a1.5 1.5 0 0 1 2.4-1.2L16 14.5l7.6-6.2A1.5 1.5 0 0 1 26 9.5V23" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="23" r="2.6" fill="currentColor"/><circle cx="26" cy="23" r="2.6" fill="currentColor"/><circle cx="16" cy="14.5" r="2.3" fill="currentColor"/></svg>',
+      tabs: { room: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>', game: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11A3.5 3.5 0 0 1 21 11.5V14a3 3 0 0 1-5 2.5L14 15h-4l-2 1.5A3 3 0 0 1 3 14v-2.5A3.5 3.5 0 0 1 6.5 8Z"/><path d="M8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 12.8h.01"/></svg>', settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>' }
+    },
+    christmas: {
+      id: 'christmas', name: '圣诞特辑', archName: 'Velvet Gift & Snowfall', badge: '12/25',
+      tagline: '冬雪暖屋 · 圣诞联机特辑', stripe: 'XMAS GIFT', windowText: '公历 12/23–12/27',
+      desc: '雪顶蓬松霜卡 + 金色缝线内框 + 丝绒金带礼盒 Hero + 悬浮雪球胶囊底栏，背景雪花随冬风轻盈飘落。',
+      arch: { card: '22px 克制霜卡 + 细金边', hero: '素净卡面 + 3px 红金顶线', fx: '多层雪花飘落 + 闪烁金星', hang: '丝带金铃冬青叶摇晃' },
+      colors: { light: { canvas: '#EEF3F8', surface: '#FFFFFF', accent: '#B82235', ok: '#1E7B55', warn: '#C89B3C', lip: '#D4DEE8' }, dark: { canvas: '#0B1713', surface: '#152922', accent: '#D9384B', ok: '#32C488', warn: '#E8C26C', lip: '#07100D' } },
+      tabNames: { room: '雪顶屋', game: '礼盒', settings: '铃铛' },
+      brandSvg: '<svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 4l1.5 3.2 3.5.5-2.5 2.4.6 3.4L16 11.9l-3.1 1.6.6-3.4-2.5-2.4 3.5-.5L16 4z" fill="currentColor"/><path d="M8.5 24.5L16 13.5l7.5 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 25V16l9.5 6.5 9.5-6.5v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      tabs: { room: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5L12 4.5l8.5 7"/><path d="M6 10.5v9.5h12v-9.5"/><path d="M10 20v-4.5a2 2 0 0 1 4 0V20"/><path d="M6.5 9.5q1.5 1.8 3 0t3 0 3 0 2 0"/></svg>', game: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="4" rx="1"/><path d="M6 13v7h12v-7M12 9v11"/><path d="M12 9c-1.8 0-3.8-1-3.8-2.6S10.2 5 12 9zm0 0c1.8 0 3.8-1 3.8-2.6S13.8 5 12 9z"/></svg>', settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M12 3.5V5"/></svg>' }
+    },
+    spring_festival: {
+      id: 'spring_festival', name: '岁首新春', archName: 'Firecracker & Palace Lantern', badge: '正月初一',
+      tagline: '爆竹声中 · 新春开黑不打烊', stripe: '爆竹贺岁', windowText: '农历正月初一 ±2天',
+      desc: '彻底去除俗气信封样式，改为鞭炮爆竹 + 大红宫灯双主题：左侧垂落摇晃爆竹周期炸开金花，红纸屑与金箔随风坠落，右上角悬挂大红宫灯！',
+      arch: { card: '8px 素雅金边方卡 + 宋体标题', hero: '素净牌面 + 3px 朱金顶线', fx: '鞭炮垂落摇晃爆炸 + 红纸屑坠落', hang: '大红宫灯配金穗摇晃' },
+      colors: { light: { canvas: '#FAF0DF', surface: '#FFFDF5', accent: '#C81E24', ok: '#1B8256', warn: '#C79222', lip: '#D4B074' }, dark: { canvas: '#180A0C', surface: '#271214', accent: '#E0312E', ok: '#2EC98A', warn: '#E5B85A', lip: '#0E0405' } },
+      tabNames: { room: '牌楼', game: '爆竹', settings: '中国结' },
+      brandSvg: '<svg width="28" height="28" viewBox="0 0 32 32" fill="none"><rect x="11" y="8" width="10" height="16" rx="2.5" stroke="currentColor" stroke-width="2.1"/><path d="M16 3v5M11 13h10M11 19h10M23 5l3-2M25 10l3.5.4M8 6L5 4M7 11l-3.5.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+      tabs: { room: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5h18M5 5.5h14M7 8.5v11.5M17 8.5v11.5"/><ellipse cx="12" cy="13.5" rx="2.7" ry="2.2"/><path d="M12 15.7v2.3"/></svg>', game: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="6" width="7" height="12" rx="2"/><path d="M12 3v3M8.5 10h7M8.5 14h7"/><path d="M15.5 4.5l2-1.5M17.5 7.5l2 .2M6.5 5l-2-1.2"/></svg>', settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5l6.5 6.5L12 17.5 5.5 11 12 4.5z"/><path d="M9 8l6 6M15 8l-6 6M12 17.5V21M10 20l2-1 2 1"/></svg>' }
+    },
+    lantern_festival: {
+      id: 'lantern_festival', name: '上元花灯', archName: 'Revolving Paper Lantern', badge: '正月十五',
+      tagline: '灯火良宵 · 元宵团圆联机', stripe: '走马灯影', windowText: '农历正月十五 ±2天',
+      desc: '6px 暖光油纸框 + 雕木铆钉走马灯 Hero + 三龛发光木梁悬浮底栏，背景飘落金暖烛火余烬。',
+      arch: { card: '6px 利落油纸卡 + 单线边框', hero: '素净灯影卡 + 3px 暖橙顶线', fx: '暖金灯火余烬与萤火坠落', hang: '六角走马花灯灯谜签摇晃' },
+      colors: { light: { canvas: '#FAF0DD', surface: '#FFF8EA', accent: '#DD4E26', ok: '#228562', warn: '#D48914', lip: '#B86B22' }, dark: { canvas: '#16101B', surface: '#23192B', accent: '#FF6B3D', ok: '#34D399', warn: '#F7BE4F', lip: '#0B070E' } },
+      tabNames: { room: '花灯亭', game: '汤圆', settings: '灯笼' },
+      brandSvg: '<svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 4l9 5v10l-9 5-9-5V9l9-5z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M11 19v-7.5l5 4.3 5-4.3V19" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 24v4M13.5 27.5l2.5-.8 2.5.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      tabs: { room: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4.5l8 6"/><path d="M6.5 10.5v9M17.5 10.5v9M4.5 19.5h15"/><circle cx="12" cy="14" r="2.2"/></svg>', game: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15a7.5 7.5 0 0 1-15 0z"/><circle cx="9.5" cy="9.5" r="2"/><circle cx="14.5" cy="9.5" r="2"/><circle cx="12" cy="6.8" r="1.8"/><path d="M8 19.5h8"/></svg>', settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4h5M9.5 16h5M12 16v5M10 19.5l2 1 2-1"/><ellipse cx="12" cy="10" rx="5.5" ry="6"/><path d="M12 4v12"/></svg>' }
+    },
+    qingming: {
+      id: 'qingming', name: '春山烟雨', archName: 'Misty Jiangnan Rain', badge: '清明节气',
+      tagline: '春山细雨 · 烟雨江南同游', stripe: '烟雨画卷', windowText: '清明节气 ±2天',
+      desc: '宋瓷不对称柳叶圆角 + 下划线墨迹 IP，背景绘制粉墙黛瓦烟雨江南远山，斜雨丝与涟漪杏花动态坠落。',
+      arch: { card: '20px/5px 柳叶不对称圆角', hero: '烟雨远山画卷 + 下划线 IP', fx: '江南粉墙黛瓦 + 斜雨丝涟漪杏花', hang: '垂柳与杏花小纸鸢摇晃' },
+      colors: { light: { canvas: '#EBF3EE', surface: '#FCFEFC', accent: '#268265', ok: '#2E915F', warn: '#D87082', lip: '#BAD0C3' }, dark: { canvas: '#0E1A16', surface: '#182A24', accent: '#3BB88E', ok: '#48C785', warn: '#EC8FA0', lip: '#070E0C' } },
+      tabNames: { room: '瓦舍', game: '纸鸢', settings: '柳叶' },
+      brandSvg: '<svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M4 22l7-10 5 6.5L21 11l7 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 9.2c1.7-1.6 3.1-1.3 4 .3.9-1.6 2.3-1.9 4-.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 25.5h22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/></svg>',
+      tabs: { room: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5q4.5-1.5 9-6.5 4.5 5 9 6.5"/><path d="M6.5 11.5V19h11v-7.5M10 19v-4h4v4"/></svg>', game: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l6.5 6.5L12 16.5 5.5 10 12 3.5z"/><path d="M12 3.5v13M5.5 10h13"/><path d="M12 16.5c0 2-1.8 2.2-1.5 4"/></svg>', settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C7 10 13 5.5 19.5 4.5c-1 6.5-5.5 12.5-14.5 14.5z"/><path d="M5 19l10-10"/></svg>' }
+    },
+    dragon_boat: {
+      id: 'dragon_boat', name: '艾香端阳', archName: 'Dragon River Regatta', badge: '五月初五',
+      tagline: '艾叶飘香 · 江面龙舟竞渡', stripe: 'DRAGON REGATTA', windowText: '农历五月初五 ±2天',
+      desc: '折叶三角卡片 + 五彩绳顶带旗卡 + 龙舟船型底栏；下方江面动态划行多人龙舟赛，右上角悬挂粽子轻盈摇晃！',
+      arch: { card: '14px/2px 折叶卡 + 小三角角标', hero: '素净竞渡卡 + 3px 五彩绳顶线', fx: '碧江水波 + 龙舟划桨竞渡 + 竹叶飘落', hang: '五彩绳三角粽子摇晃' },
+      colors: { light: { canvas: '#ECF3E8', surface: '#FCFEF9', accent: '#167A52', ok: '#1F8E60', warn: '#D68516', lip: '#9FC09A' }, dark: { canvas: '#0D1914', surface: '#172922', accent: '#26B980', ok: '#34D399', warn: '#F2B03D', lip: '#070E0B' } },
+      tabNames: { room: '龙舟', game: '粽子', settings: '香囊' },
+      brandSvg: '<svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M6 18.5V10l10 6.5L26 10v8.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 22.5q4-2.5 8 0t8 0 8 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M23.5 7l2.8 1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      tabs: { room: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14.5h15.5l2.5-3.5-2.5 6.5H5.5L3 14.5z"/><path d="M8.5 14.5V11M12.5 14.5V11"/><path d="M3 19.5q3-1.6 6 0t6 0 6 0"/></svg>', game: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5l8 13.5H4L12 4.5z"/><path d="M12 4.5l-1 13.5M7.5 12.5h9"/></svg>', settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h4l-1 3h-2l-1-3z"/><path d="M8 10a4 4 0 0 1 8 0l2 5.5a3 3 0 0 1-3 3.5H9a3 3 0 0 1-3-3.5L8 10z"/><path d="M12 19v2.5"/></svg>' }
+    },
+    zhongyuan: {
+      id: 'zhongyuan', name: '河灯寄思', archName: 'Moonlit Lotus Lantern', badge: '七月十五',
+      tagline: '夜河花灯 · 中元静谧相伴', stripe: '河灯寄愿', windowText: '农历七月十五 ±2天',
+      desc: '幽靛丝笺底映暖橘灯影，诗意静谧非恐怖；右上角悬挂摇晃花灯，背景金暖星尘与水波静静流淌。',
+      arch: { card: '20px 克制丝笺卡 + 细边框', hero: '素净静河卡 + 3px 琥珀顶线', fx: '水波光环 + 暖橘灯火微粒坠落', hang: '莲花丝绸花灯摇晃' },
+      colors: { light: { canvas: '#EFEBF8', surface: '#FDFBFF', accent: '#5A48A0', ok: '#248573', warn: '#DE8E2E', lip: '#CBBFE2' }, dark: { canvas: '#0D0B1B', surface: '#1A1732', accent: '#8E7EE6', ok: '#3CC4AA', warn: '#F5AE4C', lip: '#070610' } },
+      tabNames: { room: '拱桥', game: '莲灯', settings: '静月' },
+      brandSvg: '<svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 7.5c2.2 3 3.2 5.8 3.2 8.2a3.2 3.2 0 1 1-6.4 0c0-2.4 1-5.2 3.2-8.2z" stroke="currentColor" stroke-width="2.1"/><path d="M6.5 18.5c4-.6 7 1.2 9.5 4.2 2.5-3 5.5-4.8 9.5-4.2-1.8 4-5.2 6-9.5 6s-7.7-2-9.5-6z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>',
+      tabs: { room: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5h18"/><path d="M5 16.5a7 7 0 0 1 14 0"/><path d="M7.5 16.5a4.5 4.5 0 0 1 9 0"/><path d="M4 19.8q4-1.2 8 0t8 0"/></svg>', game: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5c2 2.8 2.8 5 2.8 6.8a2.8 2.8 0 0 1-5.6 0c0-1.8.8-4 2.8-6.8z"/><path d="M4 14.5c3-.3 5.6.9 8 3 2.4-2.1 5-3.3 8-3-1.4 3.2-4.4 4.8-8 4.8s-6.6-1.6-8-4.8z"/></svg>', settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 14.5A7.2 7.2 0 1 1 9.5 5.5a5.8 5.8 0 0 0 9 9z"/><path d="M16.5 6.2v2.4M15.3 7.4h2.4"/></svg>' }
+    },
+    mid_autumn: {
+      id: 'mid_autumn', name: '桂影明月', archName: 'Moon Gate & Drifting Moon', badge: '八月十五',
+      tagline: '明月东升 · 中秋共赏同游', stripe: '月洞团圆', windowText: '农历八月十五 ±2天',
+      desc: '双线金边月洞门卡片 + 鎏金悬浮底栏，背景明月缓慢自左向右循环滑移，伴随四瓣桂花与星尘坠落。',
+      arch: { card: '22px 简洁圆角卡 + 细金边', hero: '素净月夜卡 + 3px 蓝金顶线', fx: '明月自左至右循环移动 + 桂花坠落', hang: '桂枝圆月金坠摇晃' },
+      colors: { light: { canvas: '#F8F1E2', surface: '#FFFDF5', accent: '#BF7C0E', ok: '#218560', warn: '#26498A', lip: '#D4B678' }, dark: { canvas: '#0D1322', surface: '#172138', accent: '#F2B84B', ok: '#32C78E', warn: '#78ABF5', lip: '#060A12' } },
+      tabNames: { room: '月台', game: '月饼', settings: '桂花' },
+      brandSvg: '<svg width="28" height="28" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="10.5" stroke="currentColor" stroke-width="2.1"/><path d="M9.5 20.5V12.5L16 17.5l6.5-5v8" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.2 8.2v3M17.8 8.2v3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+      tabs: { room: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="6.2" r="2.5"/><path d="M3.5 11.5L11 6l7.5 5.5"/><path d="M6 11.5V19h10v-7.5M4 19h14"/></svg>', game: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 7.5v9M7.5 12h9"/><circle cx="12" cy="12" r="2.8"/></svg>', settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L18.5 5.5"/><circle cx="11.5" cy="9.5" r="1.4" fill="currentColor"/><circle cx="15" cy="12.8" r="1.4" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="13.5" r="1.2" fill="currentColor"/></svg>' }
+    }
+  };
+
+  /* ==================== Real-Time Shared Canvas Particle & Scene Engine ==================== */
+  const canvasStates = new Map();
+  let animRafId = 0;
+
+  function makeParticles(skinId) {
+    const arr = [];
+    const count = skinId === 'qingming' ? 52 : skinId === 'christmas' ? 46 : skinId === 'spring_festival' ? 40 : 34;
+    for (let i = 0; i < count; i++) {
+      arr.push({
+        x: Math.random() * 390,
+        y: Math.random() * 844,
+        r: 1.5 + Math.random() * 3.8,
+        vy: skinId === 'qingming' ? 5.2 + Math.random() * 3.8 : 0.65 + Math.random() * 1.45,
+        vx: skinId === 'qingming' ? -1.4 : (Math.random() - 0.5) * 0.6,
+        phase: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.08,
+        kind: i % 5
+      });
+    }
+    return arr;
+  }
+
+  function ensureCanvasState(skinId) {
+    if (!canvasStates.has(skinId)) {
+      canvasStates.set(skinId, {
+        particles: makeParticles(skinId),
+        bursts: [],
+        lastBurst: 0,
+        ripples: [{ x: 90, r: 4, a: 0.5 }, { x: 240, r: 12, a: 0.35 }, { x: 320, r: 2, a: 0.6 }],
+        boatX: 90
+      });
+    }
+    return canvasStates.get(skinId);
+  }
+
+  function drawMiniFirecrackerBurst(ctx, x, y, st, nowSec) {
+    if (nowSec - st.lastBurst > 1.25) {
+      st.lastBurst = nowSec;
+      for (let i = 0; i < 14; i++) {
+        const ang = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.25;
+        const spd = 2.0 + Math.random() * 3.0;
+        st.bursts.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1.0, gold: i % 2 === 0 });
+      }
+      st.bursts.push({ x, y, ring: true, life: 1.0 });
+    }
+    for (let i = st.bursts.length - 1; i >= 0; i--) {
+      const b = st.bursts[i];
+      b.life -= 0.032;
+      if (b.life <= 0) { st.bursts.splice(i, 1); continue; }
+      if (b.ring) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,212,92,' + (b.life * 0.8) + ')';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, (1 - b.life) * 34 + 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        b.x += b.vx; b.y += b.vy; b.vy += 0.06;
+        ctx.save();
+        ctx.fillStyle = b.gold ? 'rgba(255,220,90,' + b.life + ')' : 'rgba(240,68,56,' + b.life + ')';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 2.2 + b.life * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawDragonBoat(ctx, x, y, t, dark) {
+    ctx.save();
+    ctx.translate(x, y);
+    // White trailing oar splash
+    for (let s = 1; s <= 4; s++) {
+      ctx.fillStyle = dark ? 'rgba(220,252,240,' + (0.34 - s * 0.07) + ')' : 'rgba(255,255,255,' + (0.55 - s * 0.11) + ')';
+      ctx.beginPath();
+      ctx.ellipse(-54 - s * 14, 7 + Math.sin(t * 5 + s) * 1.5, 8 + s * 2, 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Hull
+    ctx.fillStyle = dark ? '#26B980' : '#136A47';
+    ctx.strokeStyle = dark ? '#F2B03D' : '#FFE09A';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-48, 0);
+    ctx.quadraticCurveTo(0, 14, 46, -2);
+    ctx.lineTo(54, -14);
+    ctx.lineTo(44, -9);
+    ctx.lineTo(-42, -5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Dragon prow head & whisker
+    ctx.fillStyle = '#D9463A';
+    ctx.beginPath(); ctx.arc(52, -13, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFE08A'; ctx.beginPath(); ctx.arc(53.5, -14, 1.5, 0, Math.PI * 2); ctx.fill();
+    // Tail fin
+    ctx.fillStyle = '#D68516';
+    ctx.beginPath(); ctx.moveTo(-44, -4); ctx.lineTo(-56, -15); ctx.lineTo(-48, -1); ctx.closePath(); ctx.fill();
+    // Drummer + 4 rhythmic rowing paddlers
+    ctx.fillStyle = '#FFE08A'; ctx.beginPath(); ctx.arc(32, -12, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#D9463A'; ctx.fillRect(26, -10, 5, 5);
+    for (let i = 0; i < 4; i++) {
+      const px = -26 + i * 14;
+      const swing = Math.sin(t * 7.5 + i * 0.25) * 0.55;
+      ctx.fillStyle = dark ? '#F2FBF6' : '#FFFDF5';
+      ctx.beginPath(); ctx.arc(px, -11, 2.7, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = dark ? '#F2B03D' : '#D68516';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(px, -6);
+      ctx.lineTo(px + Math.sin(swing) * 10 - 3, 9 + Math.cos(swing) * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function renderCanvasFrame(canvas, skinId, mode, nowMs) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const w = 390, h = 844, t = nowMs / 1000;
+    const dark = mode === 'dark';
+    const st = ensureCanvasState(skinId);
+    ctx.clearRect(0, 0, w, h);
+
+    if (skinId === 'default') {
+      // Dot matrix + falling pastel pixel cubes
+      ctx.fillStyle = dark ? 'rgba(80,88,107,0.28)' : 'rgba(184,169,142,0.34)';
+      for (let y = 16; y < h; y += 30) for (let x = 16; x < w; x += 30) {
+        ctx.fillRect(x, y, 2, 2);
+      }
+      const cols = ['#E84C3D', '#1F9D6B', '#D98A14', '#6C6358'];
+      st.particles.forEach(p => {
+        p.y += p.vy * 0.55; p.x += Math.sin(t + p.phase) * 0.25; p.rot += p.vrot * 0.5;
+        if (p.y > h + 10) { p.y = -10; p.x = Math.random() * w; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = cols[p.kind % 4]; ctx.globalAlpha = dark ? 0.30 : 0.26;
+        ctx.fillRect(-p.r, -p.r, p.r * 1.9, p.r * 1.9); ctx.restore();
+      });
+      return;
+    }
+
+    if (skinId === 'christmas') {
+      // Soft winter glow + falling snowflakes & twinkling gold stars
+      const g = ctx.createRadialGradient(40, 60, 10, 40, 60, 220);
+      g.addColorStop(0, dark ? 'rgba(217,56,75,0.22)' : 'rgba(184,34,53,0.09)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      st.particles.forEach(p => {
+        p.y += p.vy * 0.68; p.x += Math.sin(t * 1.2 + p.phase) * 0.6;
+        if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+        ctx.save();
+        if (p.kind === 0) {
+          const alpha = (0.28 + Math.sin(t * 3 + p.phase) * 0.16);
+          ctx.strokeStyle = dark ? 'rgba(232,194,108,' + alpha + ')' : 'rgba(200,155,60,' + alpha + ')';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(p.x - 5, p.y); ctx.lineTo(p.x + 5, p.y); ctx.moveTo(p.x, p.y - 5); ctx.lineTo(p.x, p.y + 5); ctx.stroke();
+        } else {
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.42)' : 'rgba(170,192,216,0.62)';
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      });
+      return;
+    }
+
+    if (skinId === 'spring_festival') {
+      // Swaying firecracker string hanging down upper-left + periodic spark explosion + falling red paper scraps!
+      const swayAng = Math.sin(t * 2.1) * 0.10;
+      const anchorX = 34, anchorY = 18;
+      ctx.save();
+      ctx.translate(anchorX, anchorY);
+      ctx.rotate(swayAng);
+      ctx.strokeStyle = '#C79222'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 128); ctx.stroke();
+      for (let i = 0; i < 10; i++) {
+        const y = 16 + i * 10.5;
+        const side = i % 2 === 0 ? -1 : 1;
+        ctx.save(); ctx.translate(side * 8, y); ctx.rotate(side * -0.55);
+        ctx.fillStyle = i % 3 === 0 ? '#E5B85A' : '#D62828';
+        ctx.fillRect(-5, -3.5, 10, 7);
+        ctx.fillStyle = '#F4C868'; ctx.fillRect(-5, -3.5, 2, 7); ctx.restore();
+      }
+      ctx.restore();
+      // Compute world tip coordinates for explosion
+      const tipX = anchorX - Math.sin(swayAng) * 128;
+      const tipY = anchorY + Math.cos(swayAng) * 128;
+      drawMiniFirecrackerBurst(ctx, tipX, tipY, st, t);
+
+      // Falling red paper scraps & golden embers
+      st.particles.forEach(p => {
+        p.y += p.vy * 0.72; p.x += Math.sin(t * 1.6 + p.phase) * 0.9; p.rot += p.vrot;
+        if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.kind % 2 === 0 ? 'rgba(214,40,40,0.46)' : 'rgba(229,184,90,0.55)';
+        if (p.kind % 3 === 0) ctx.fillRect(-p.r * 1.2, -p.r * 0.55, p.r * 2.4, p.r * 1.1);
+        else { ctx.beginPath(); ctx.arc(0, 0, p.r * 0.65, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+      });
+      return;
+    }
+
+    if (skinId === 'lantern_festival') {
+      const g = ctx.createRadialGradient(w * 0.5, 120, 20, w * 0.5, 120, 280);
+      g.addColorStop(0, dark ? 'rgba(247,190,79,0.18)' : 'rgba(255,172,72,0.18)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      st.particles.forEach(p => {
+        p.y += p.vy * 0.55; p.x += Math.sin(t * 1.1 + p.phase) * 0.65;
+        if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+        const glow = 0.30 + Math.sin(t * 3.5 + p.phase) * 0.16;
+        ctx.fillStyle = p.kind % 2 === 0 ? 'rgba(247,190,79,' + glow + ')' : 'rgba(255,112,67,' + glow + ')';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2); ctx.fill();
+      });
+      return;
+    }
+
+    if (skinId === 'qingming') {
+      // Misty Jiangnan ink-wash mountains + white-wall dark-tile rooftop silhouettes
+      ctx.fillStyle = dark ? 'rgba(59,184,142,0.10)' : 'rgba(38,130,101,0.10)';
+      ctx.beginPath(); ctx.moveTo(0, 710); ctx.quadraticCurveTo(95, 620, 195, 685); ctx.quadraticCurveTo(300, 610, 390, 690); ctx.lineTo(390, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = dark ? 'rgba(25,52,44,0.45)' : 'rgba(38,100,82,0.14)';
+      ctx.beginPath(); ctx.moveTo(0, 742); ctx.quadraticCurveTo(130, 692, 240, 738); ctx.quadraticCurveTo(335, 698, 390, 735); ctx.lineTo(390, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+      // Subtle Jiangnan white-wall dark-tile cottages
+      ctx.fillStyle = dark ? 'rgba(230,245,238,0.12)' : 'rgba(255,255,255,0.60)';
+      ctx.fillRect(42, 742, 34, 24); ctx.fillRect(284, 736, 40, 26);
+      ctx.fillStyle = dark ? 'rgba(18,32,28,0.7)' : 'rgba(32,62,54,0.45)';
+      ctx.beginPath(); ctx.moveTo(36, 742); ctx.lineTo(59, 728); ctx.lineTo(82, 742); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(278, 736); ctx.lineTo(304, 721); ctx.lineTo(330, 736); ctx.closePath(); ctx.fill();
+
+      // Slanted silver-celadon rain streaks + drifting apricot petals
+      st.particles.forEach(p => {
+        if (p.kind === 0) {
+          p.y += 1.05; p.x += Math.sin(t + p.phase) * 0.65;
+          if (p.y > h) { p.y = -10; p.x = Math.random() * w; }
+          ctx.fillStyle = dark ? 'rgba(236,143,160,0.48)' : 'rgba(216,112,130,0.45)';
+          ctx.beginPath(); ctx.ellipse(p.x, p.y, 4, 2.2, t + p.phase, 0, Math.PI * 2); ctx.fill();
+        } else {
+          p.y += p.vy * 1.15; p.x += p.vx;
+          if (p.y > 768) { p.y = -16; p.x = Math.random() * (w + 60); }
+          ctx.strokeStyle = dark ? 'rgba(148,214,190,0.28)' : 'rgba(54,126,102,0.26)';
+          ctx.lineWidth = 1.05;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 4.5, p.y + 16); ctx.stroke();
+        }
+      });
+      // Expanding raindrop ripples on lower water
+      st.ripples.forEach(rp => {
+        rp.r += 0.35; rp.a -= 0.006;
+        if (rp.a <= 0) { rp.x = 30 + Math.random() * 330; rp.r = 2; rp.a = 0.45; }
+        ctx.strokeStyle = dark ? 'rgba(148,214,190,' + rp.a + ')' : 'rgba(38,130,101,' + rp.a + ')';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(rp.x, 780, rp.r * 1.9, rp.r * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+      });
+      return;
+    }
+
+    if (skinId === 'dragon_boat') {
+      // Flowing emerald river across lower background
+      const riverY = 678;
+      ctx.fillStyle = dark ? 'rgba(26,96,74,0.38)' : 'rgba(31,142,96,0.18)';
+      ctx.beginPath(); ctx.moveTo(0, riverY);
+      for (let x = 0; x <= w; x += 20) ctx.lineTo(x, riverY + Math.sin(x * 0.03 + t * 2.2) * 5);
+      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = dark ? 'rgba(72,218,158,0.28)' : 'rgba(22,122,82,0.26)';
+      ctx.lineWidth = 1.5;
+      for (let row = 0; row < 4; row++) {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 18) {
+          const y = riverY + 18 + row * 24 + Math.sin(x * 0.035 + t * (2 + row * 0.35) + row) * 4;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      // Animated racing Dragon Boat gliding left → right continuously
+      st.boatX = ((t * 42) % (w + 150)) - 75;
+      drawDragonBoat(ctx, st.boatX, riverY + 46 + Math.sin(t * 3.5) * 2.2, t, dark);
+
+      // Falling bamboo leaves & golden sparks above the river
+      st.particles.forEach(p => {
+        p.y += p.vy * 0.68; p.x += Math.sin(t * 1.4 + p.phase) * 0.85; p.rot += p.vrot * 0.8;
+        if (p.y > riverY - 8) { p.y = -12; p.x = Math.random() * w; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        if (p.kind % 2 === 0) {
+          ctx.fillStyle = dark ? 'rgba(52,211,153,0.40)' : 'rgba(27,125,86,0.34)';
+          ctx.beginPath(); ctx.ellipse(0, 0, p.r * 2.1, p.r * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = dark ? 'rgba(242,176,61,0.45)' : 'rgba(214,133,22,0.38)';
+          ctx.beginPath(); ctx.arc(0, 0, p.r * 0.65, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      });
+      return;
+    }
+
+    if (skinId === 'zhongyuan') {
+      // Serene twilight ripple rings + falling warm lotus candlelight motes
+      ctx.strokeStyle = dark ? 'rgba(60,196,170,0.22)' : 'rgba(90,72,160,0.18)';
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 3; i++) {
+        const cx = 80 + i * 115, cy = 700 + (i % 2) * 36;
+        const rr = 18 + ((t * 14 + i * 16) % 36);
+        ctx.globalAlpha = Math.max(0, 1 - (rr - 18) / 36) * 0.55;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rr * 1.4, rr * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      st.particles.forEach(p => {
+        p.y += p.vy * 0.52; p.x += Math.sin(t + p.phase) * 0.55;
+        if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+        const a = 0.30 + Math.sin(t * 2.8 + p.phase) * 0.16;
+        ctx.fillStyle = p.kind % 3 === 0 ? 'rgba(142,126,230,' + a + ')' : 'rgba(245,174,76,' + (a + 0.1) + ')';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.95, 0, Math.PI * 2); ctx.fill();
+      });
+      return;
+    }
+
+    /* mid_autumn: Full moon slowly moving from left edge to right edge seamlessly! */
+    const prog = (t * 0.045) % 1;
+    const moonX = -32 + prog * (w + 64);
+    const moonY = 128 - Math.sin(prog * Math.PI) * 56;
+    const halo = ctx.createRadialGradient(moonX, moonY, 16, moonX, moonY, 92);
+    halo.addColorStop(0, dark ? 'rgba(255,226,138,0.44)' : 'rgba(242,184,75,0.40)');
+    halo.addColorStop(1, 'rgba(242,184,75,0)');
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(moonX, moonY, 92, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = dark ? '#FFE8A3' : '#F6C65B';
+    ctx.beginPath(); ctx.arc(moonX, moonY, 32, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = dark ? 'rgba(205,155,48,0.28)' : 'rgba(184,126,18,0.20)';
+    ctx.beginPath(); ctx.arc(moonX - 9, moonY - 7, 8, 0, Math.PI * 2); ctx.arc(moonX + 11, moonY + 8, 6, 0, Math.PI * 2); ctx.fill();
+
+    // Soft drifting cloud wisps
+    ctx.fillStyle = dark ? 'rgba(166,179,207,0.12)' : 'rgba(255,255,255,0.45)';
+    const c1 = (t * 14) % (w + 140) - 70;
+    ctx.beginPath(); ctx.ellipse(c1, 146, 48, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Falling 4-petal golden osmanthus blossoms & starlight
+    st.particles.forEach(p => {
+      p.y += p.vy * 0.58; p.x += Math.sin(t * 1.1 + p.phase) * 0.7; p.rot += p.vrot * 0.6;
+      if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = dark ? 'rgba(242,184,75,0.46)' : 'rgba(200,137,20,0.38)';
+      ctx.beginPath();
+      ctx.moveTo(0, -p.r * 1.3); ctx.lineTo(p.r * 0.45, -p.r * 0.45); ctx.lineTo(p.r * 1.3, 0); ctx.lineTo(p.r * 0.45, p.r * 0.45);
+      ctx.lineTo(0, p.r * 1.3); ctx.lineTo(-p.r * 0.45, p.r * 0.45); ctx.lineTo(-p.r * 1.3, 0); ctx.lineTo(-p.r * 0.45, -p.r * 0.45);
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    });
+  }
+
+  function startAnimationLoop() {
+    if (animRafId) return;
+    function tick(now) {
+      if (!document.hidden) {
+        document.querySelectorAll('canvas.bg-canvas').forEach(cv => {
+          renderCanvasFrame(cv, cv.getAttribute('data-skin'), cv.getAttribute('data-mode'), now);
+        });
+      }
+      animRafId = requestAnimationFrame(tick);
+    }
+    animRafId = requestAnimationFrame(tick);
+  }
+
+  /* ==================== Skin-Specific Hero Architectural Chrome ==================== */
+  function renderHeroShell(skinId, room, skin, ph) {
+    const owner = isOwnerOf(room);
+    const core = `
+      <div class="hero-top">
+        <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1">
+          <span class="badge ${ph.cls}"><span class="badge-dot"></span>${ph.label}</span>
+          <span class="hero-room-name">${esc(room.name)}</span>
+        </div>
+        <span class="badge ${owner ? 'warn' : 'accent'}">${owner ? '房主' : isAdminRole() ? '管理员' : '已加入'}</span>
+      </div>
+      <div class="hero-ip-tray">
+        <div><div class="hero-ip-label">我的内网IP</div><div class="hero-ip-val">${state.vpnPhase === 'connected' ? esc(room.ip) : '正在分配…'}</div></div>
+        <button class="icon-btn ok-soft sm" title="复制内网IP" data-act="copy-ip" data-val="${esc(room.ip)}">${UI_ICONS.copy}</button>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-sm btn-ghost" data-act="open-easyn2n" data-code="${esc(room.code)}">EasyN2N参数</button>
+        <button class="btn btn-sm btn-ghost" data-act="open-detail" data-code="${esc(room.code)}">房间管理</button>
+        <button class="btn btn-sm btn-danger" data-act="${owner ? 'req-close' : 'req-leave'}" data-code="${esc(room.code)}">${owner ? '结束' : '离开'}</button>
+      </div>
+    `;
+    if (skinId === 'default') return `<div class="hero-card"><div class="hero-inner"><div class="hero-strip ${ph.stripe}"></div><div class="hero-content"><div class="hero-kicker"><span>${skin.stripe} · ${esc(room.code)}</span><span>${ph.label}</span></div>${core}</div></div></div>`;
+    const subTag = ({
+      christmas: 'MERRY LAN', spring_festival: '岁首安康', lantern_festival: '灯火良宵',
+      qingming: '青瓷春信', dragon_boat: '五彩安康', zhongyuan: '静水花灯', mid_autumn: '桂影满轮'
+    })[skinId] || ph.label;
+    return `<div class="hero-card"><div class="hero-inner"><div class="hero-strip ${ph.stripe}"></div><div class="hero-content"><div class="hero-kicker"><span>${skin.stripe} · ${esc(room.code)}</span><span>${subTag}</span></div>${core}</div></div></div>`;
+  }
+
+  /* ==================== Authoritative 2025–2028 Festival Date Solver ==================== */
+  const LUNAR_FESTIVALS = {
+    2025: { spring_festival: '2025-01-29', lantern_festival: '2025-02-12', dragon_boat: '2025-05-31', zhongyuan: '2025-09-06', mid_autumn: '2025-10-06' },
+    2026: { spring_festival: '2026-02-17', lantern_festival: '2026-03-03', dragon_boat: '2026-06-19', zhongyuan: '2026-08-27', mid_autumn: '2026-09-25' },
+    2027: { spring_festival: '2027-02-06', lantern_festival: '2027-02-20', dragon_boat: '2027-06-09', zhongyuan: '2027-08-16', mid_autumn: '2027-09-15' },
+    2028: { spring_festival: '2028-01-26', lantern_festival: '2028-02-09', dragon_boat: '2028-05-28', zhongyuan: '2028-09-03', mid_autumn: '2028-10-03' }
+  };
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function parseIso(str) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || ''); return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : Date.UTC(2026, 11, 26); }
+  function fmtIso(ms) { const d = new Date(ms); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
+  function addDays(iso, delta) { return fmtIso(parseIso(iso) + delta * 86400000); }
+  function qingmingDate(year) { if (year >= 2000 && year <= 2099) { const yy = year % 100; return year + '-04-' + pad2(Math.floor(yy * 0.2422 + 4.81) - Math.floor(yy / 4)); } return year + '-04-05'; }
+  function getFestivalWindows(year) {
+    const table = LUNAR_FESTIVALS[year], items = [];
+    if (table) Object.keys(table).forEach(id => { const d = table[id]; items.push({ id, exact: d, start: addDays(d, -2), end: addDays(d, 2) }); });
+    const qm = qingmingDate(year); items.push({ id: 'qingming', exact: qm, start: addDays(qm, -2), end: addDays(qm, 2) });
+    const xm = year + '-12-25'; items.push({ id: 'christmas', exact: xm, start: addDays(xm, -2), end: addDays(xm, 2) });
+    items.sort((a, b) => a.exact.localeCompare(b.exact)); return items;
+  }
+  function detectCalendarFestival(isoDate) {
+    const windows = getFestivalWindows(Number((isoDate || '2026-12-26').slice(0, 4)));
+    for (let i = 0; i < windows.length; i++) if (isoDate >= windows[i].start && isoDate <= windows[i].end) return windows[i];
+    return null;
+  }
+
+  function resolveStartupTheme() {
+    const cal = detectCalendarFestival(state.simDate);
+    let serverActive = 'default', winStart = '', winEnd = '';
+    if (state.serverOverride === 'force') serverActive = state.serverForcedSkin;
+    else if (state.serverOverride === 'off') serverActive = 'default';
+    else if (cal) { serverActive = cal.id; winStart = cal.start; winEnd = cal.end; }
+    const serverThemeJson = { overrideMode: state.serverOverride, forcedTheme: state.serverOverride === 'force' ? state.serverForcedSkin : '', activeTheme: serverActive, windowStart: winStart, windowEnd: winEnd, beijingDate: state.simDate };
+    let autoSkin = 'default', autoReason = '';
+    if (state.netMode === 'online') {
+      autoSkin = serverActive;
+      autoReason = state.serverOverride === 'force' ? '在线强制覆盖 → ' + SKINS[autoSkin].name : state.serverOverride === 'off' ? '服务端关闭节日 → 默认' : cal ? '在线命中 ' + SKINS[cal.id].name + ' [' + cal.start + ' ~ ' + cal.end + ']' : '非节日窗口 → 默认';
+    } else if (state.netMode === 'offline_valid_cache') { autoSkin = serverActive; autoReason = '离线有效缓存 → ' + SKINS[autoSkin].name; }
+    else { autoSkin = cal ? cal.id : 'default'; autoReason = '离线过期 → 本地算法兜底 → ' + SKINS[autoSkin].name; }
+    const effectiveSkin = state.skinPref !== 'auto' ? state.skinPref : autoSkin;
+    const sourceTrace = state.skinPref !== 'auto' ? '已手动锁定「' + SKINS[effectiveSkin].name + '」（自动规则为「' + SKINS[autoSkin].name + '」）' : '皮肤偏好 = 自动 · ' + autoReason;
+    return { effectiveSkin, autoSkin, sourceTrace, serverThemeJson, matchedFestival: cal };
+  }
+
+  /* ==================== Demo Data & State ==================== */
+  function createInitialRooms() {
+    return [
+      { code: 'ROOM88', name: '泰拉瑞亚大师开荒', owner: '我', ownerId: 'me', max: 8, hasPwd: true, isMember: true, ip: '10.64.0.12', members: [{ id: 'me', name: '我', isOwner: true }, { id: 'm2', name: '阿杰', isOwner: false }, { id: 'm3', name: '林小鹿', isOwner: false }], bans: [{ id: 'b1', name: '路人甲' }] },
+      { code: 'SV2026', name: '星露谷周末农场', owner: '周周', ownerId: 'u2', max: 4, hasPwd: false, isMember: false, ip: '10.64.0.19', members: [{ id: 'u2', name: '周周', isOwner: true }, { id: 'u3', name: '喵呜', isOwner: false }], bans: [] },
+      { code: 'MC7741', name: 'MC 机械动力生存服', owner: 'Kestrel', ownerId: 'u4', max: 16, hasPwd: true, isMember: false, ip: '10.64.0.27', members: [{ id: 'u4', name: 'Kestrel', isOwner: true }, { id: 'u5', name: '老陈', isOwner: false }], bans: [] }
+    ];
+  }
+  const GAMES = [
+    { pkg: 'com.and.games505.TerrariaPaid', label: 'Terraria', installed: true, icon: 'terraria' },
+    { pkg: 'com.chucklefish.stardewvalley', label: 'Stardew Valley', installed: true, icon: 'stardew' },
+    { pkg: 'com.mojang.minecraftpe', label: 'Minecraft', installed: false, icon: 'defaultApp' },
+    { pkg: 'com.ChillyRoom.DungeonShooter', label: '元气骑士', installed: false, icon: 'defaultApp' }
+  ];
+  const DATE_PRESETS = [['平时(10-15)','2026-10-15'],['圣诞(12-26)','2026-12-26'],['春节(02-17)','2026-02-17'],['元宵(03-03)','2026-03-03'],['清明(04-05)','2026-04-05'],['端午(06-19)','2026-06-19'],['中元(08-27)','2026-08-27'],['中秋(09-25)','2026-09-25']];
+
+  const state = {
+    view: 'grid', gridPage: 'rooms', mode: 'dark',
+    simDate: '2026-12-26', serverOverride: 'auto', serverForcedSkin: 'spring_festival', netMode: 'online', skinPref: 'auto',
+    screen: 'shell', authTab: 'login', authBanner: 'none', authCooldown: 0, tab: 'rooms', role: 'owner',
+    emptyLobby: false, vpnPhase: 'connected', activeCode: 'ROOM88', rooms: createInitialRooms(),
+    overlay: null, overlayRoomCode: 'ROOM88', joinPrefillCode: '', easyN2nTab: 0, inviteTtlDays: 3, generatedInvite: '', pendingKick: null,
+    updateStatus: 'idle', updateProgress: 0, toast: '', refreshing: false, coldFlash: false,
+    form: { email: 'player@example.com', password: '', code: '', nickname: '', invite: '', roomName: '', roomCapacity: '16', roomCode: '', roomPassword: '', detailPassword: '', detailCapacity: '8' }
+  };
+
+  let toastTimer = null, cooldownTimer = null, updateTimer = null, connectTimer = null;
+  const scrollCache = new Map();
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function showToast(msg) { state.toast = msg; document.querySelectorAll('.phone-toast').forEach(el => { el.textContent = msg; el.classList.add('show'); }); clearTimeout(toastTimer); toastTimer = setTimeout(() => { state.toast = ''; document.querySelectorAll('.phone-toast').forEach(el => el.classList.remove('show')); }, 2200); }
+  function copyDemo(text, label) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(() => {}); showToast(label ? '已复制' + label : '已复制到剪贴板'); }
+  function isOwnerOf(r) { return !!r && state.role === 'owner' && r.ownerId === 'me'; }
+  function isAdminRole() { return state.role === 'admin'; }
+  function isMemberOf(r) { return !!r && (isOwnerOf(r) || r.isMember); }
+  function getActiveRoom() { return state.activeCode ? state.rooms.find(r => r.code === state.activeCode) || null : null; }
+  function getOverlayRoom() { return state.rooms.find(r => r.code === state.overlayRoomCode) || getActiveRoom() || state.rooms[0] || null; }
+  function getSortedRooms() { if (state.emptyLobby) return []; return state.rooms.slice().sort((a, b) => (isOwnerOf(a) ? 0 : a.isMember ? 1 : 2) - (isOwnerOf(b) ? 0 : b.isMember ? 1 : 2)); }
+  function syncRoleRooms() {
+    const f = state.rooms.find(r => r.code === 'ROOM88'); if (!f) return;
+    if (state.role === 'owner') { f.ownerId = 'me'; f.owner = '我'; f.isMember = true; f.members = [{ id: 'me', name: '我', isOwner: true }, { id: 'm2', name: '阿杰', isOwner: false }, { id: 'm3', name: '林小鹿', isOwner: false }]; }
+    else if (state.role === 'member') { f.ownerId = 'u0'; f.owner = '星河'; f.isMember = state.activeCode === 'ROOM88'; f.members = [{ id: 'u0', name: '星河', isOwner: true }, { id: 'm2', name: '阿杰', isOwner: false }, { id: 'm3', name: '林小鹿', isOwner: false }]; if (state.activeCode === 'ROOM88') f.members.splice(1, 0, { id: 'me', name: '我', isOwner: false }); }
+    else { f.ownerId = 'u0'; f.owner = '星河'; f.isMember = false; f.members = [{ id: 'u0', name: '星河', isOwner: true }, { id: 'm2', name: '阿杰', isOwner: false }, { id: 'm3', name: '林小鹿', isOwner: false }]; }
+  }
+  function buildDemoParams(room) {
+    const r = room || { name: '泰拉瑞亚大师开荒', code: 'ROOM88' };
+    const server = 'demo.n2n.example:8362', community = 'DEMO_' + r.code, key = 'demo-key-8842', customArgs = '-E -A5';
+    return { roomName: r.name, roomCode: r.code, server, community, key, customArgs, edgeCmd: 'edge -c ' + community + ' -k ' + key + ' -l ' + server + ' ' + customArgs, shareLink: 'easyn2n://' + btoa(btoa(server + '@' + community + '@' + key + '@' + customArgs)) };
+  }
+  function captureScrolls() { document.querySelectorAll('.tab-pane[data-scroll-key]').forEach(el => scrollCache.set(el.getAttribute('data-scroll-key'), el.scrollTop)); }
+  function restoreScrolls() { document.querySelectorAll('.tab-pane[data-scroll-key]').forEach(el => { const k = el.getAttribute('data-scroll-key'); if (scrollCache.has(k)) el.scrollTop = scrollCache.get(k); }); }
+
+  /* ==================== Renderers ==================== */
+  function renderWorkbenchHeader(resolved) {
+    document.getElementById('wbHeader').innerHTML = `
+      <div class="wb-row">
+        <div class="wb-title-wrap">
+          <div class="wb-brand-dot">${SKINS.default.brandSvg.replace(/width="28" height="28"/, 'width="18" height="18"')}</div>
+          <div>
+            <span class="wb-title">Maser · 8 套动态粒子与悬挂物节日主题</span>
+            <span class="wb-subtitle">鞭炮爆竹爆炸 / 雪花飘落 / 明月东升西落 / 江面赛龙舟与悬挂粽子 / 烟雨江南 / 中元花灯</span>
+          </div>
+        </div>
+        <div class="wb-controls">
+          <div class="wb-group"><span class="wb-group-label">视图</span>
+            <button class="wb-btn ${state.view === 'single' ? 'active' : ''}" data-act="wb-view" data-val="single">单机深度交互</button>
+            <button class="wb-btn ${state.view === 'grid' ? 'active' : ''}" data-act="wb-view" data-val="grid">8 皮肤全景网格对比</button>
+          </div>
+          ${state.view === 'grid' ? `<div class="wb-group"><span class="wb-group-label">页面</span>
+            ${[['rooms','房间大厅'],['auth','登录页'],['games','游戏页'],['settings','设置页'],['library','皮肤库']].map(([k, lbl]) => `<button class="wb-btn ${state.gridPage === k ? 'active' : ''}" data-act="wb-grid-page" data-val="${k}">${lbl}</button>`).join('')}
+          </div>` : ''}
+          <div class="wb-group"><span class="wb-group-label">明暗</span>
+            <button class="wb-btn ${state.mode === 'light' ? 'active' : ''}" data-act="wb-mode" data-val="light">浅色</button>
+            <button class="wb-btn ${state.mode === 'dark' ? 'active' : ''}" data-act="wb-mode" data-val="dark">深色</button>
+          </div>
+          <div class="wb-group"><span class="wb-group-label">身份</span>
+            <button class="wb-btn ${state.role === 'owner' ? 'active' : ''}" data-act="wb-role" data-val="owner">房主</button>
+            <button class="wb-btn ${state.role === 'member' ? 'active' : ''}" data-act="wb-role" data-val="member">成员</button>
+            <button class="wb-btn ${state.role === 'admin' ? 'active' : ''}" data-act="wb-role" data-val="admin">管理员</button>
+          </div>
+        </div>
+      </div>
+      <div class="wb-row">
+        <div class="wb-controls">
+          <span class="wb-hint">日期：</span>
+          <input class="wb-date" type="date" min="2025-01-01" max="2028-12-31" value="${state.simDate}" data-act="sim-date">
+          ${DATE_PRESETS.map(([lbl, d]) => `<button class="wb-btn pill ${state.simDate === d ? 'active' : ''}" data-act="pick-date" data-val="${d}">${lbl}</button>`).join('')}
+          <button class="wb-btn pill cold" data-act="cold-boot">模拟冷启动</button>
+        </div>
+        <div class="wb-controls">
+          <button class="wb-btn pill" data-act="wb-ov" data-val="SKIN_LIBRARY">皮肤库</button>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="EASYN2N">双Tab复制</button>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="DETAIL">房间详情</button>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="CREATE">创建房间</button>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="CONFIRM_KICK">踢人</button>
+          <button class="wb-btn pill warn" data-act="wb-ov" data-val="BLOCKED">强更</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAuth(skin) {
+    const t = state.authTab;
+    return `<div class="auth-pane">
+      <div class="auth-brand"><div class="brand-mark">${skin.brandSvg}</div><div><div class="auth-title">Maser</div><div class="auth-tagline">${skin.tagline}</div><div class="auth-badge-chip">${skin.archName} · ${skin.badge}</div></div></div>
+      ${state.authBanner === 'invite' ? `<div class="notice-card ok"><div style="color:var(--ok)">${UI_ICONS.spark}</div><div><div class="notice-title">收到房间邀请</div><div class="notice-desc">登录后将自动加入「泰拉瑞亚大师开荒」</div></div></div>` : ''}
+      <div class="card auth-card">
+        <div class="segmented"><button class="seg-btn ${t === 'login' ? 'active' : ''}" data-act="auth-tab" data-val="login">登录</button><button class="seg-btn ${t === 'register' ? 'active' : ''}" data-act="auth-tab" data-val="register">注册</button><button class="seg-btn ${t === 'reset' ? 'active' : ''}" data-act="auth-tab" data-val="reset">忘记密码</button></div>
+        <div class="field"><label class="field-label">邮箱</label><input class="input" type="email" data-bind="email" value="${esc(state.form.email)}" placeholder="player@example.com"></div>
+        <div class="field"><label class="field-label">${t === 'reset' ? '新密码' : '密码'}</label><input class="input" type="password" data-bind="password" value="${esc(state.form.password)}" placeholder="请输入密码"></div>
+        ${t !== 'login' ? `<div class="code-row"><div class="field"><label class="field-label">六位邮箱验证码</label><input class="input mono" maxlength="6" data-bind="code" value="${esc(state.form.code)}" placeholder="000000"></div><button class="btn" style="height:40px" data-act="send-code" ${state.authCooldown > 0 ? 'disabled' : ''}>${state.authCooldown > 0 ? state.authCooldown + 's' : '发送验证码'}</button></div>` : ''}
+        <button class="btn btn-primary btn-fill" style="height:42px" data-act="auth-submit">${t === 'login' ? '登录' : t === 'register' ? '创建账号' : '重置密码'}</button>
+      </div>
+    </div>`;
+  }
+
+  function renderRoomsTab(keyPrefix, activeTab, skinId, skin) {
+    const rooms = getSortedRooms(), activeRoom = getActiveRoom(), roleAdmin = isAdminRole();
+    const ph = ({ connected: { label: '已连接', cls: 'ok', stripe: '' }, connecting: { label: '连接中…', cls: 'warn', stripe: 'connecting' }, failed: { label: '连接失败', cls: 'danger', stripe: 'failed' } })[state.vpnPhase] || { label: '已连接', cls: 'ok', stripe: '' };
+    return `<div class="tab-pane ${activeTab === 'rooms' ? 'active' : 'inactive'}" data-scroll-key="${keyPrefix}:rooms">
+      <div class="screen-head">
+        <div><h1 class="screen-title">房间</h1><div class="screen-sub">${skin.name} · 大厅 <span class="mono">${rooms.length}</span> 房</div></div>
+        <div class="head-actions">
+          <button class="icon-btn accent" title="创建房间" data-act="req-create">${UI_ICONS.add}</button>
+          <button class="icon-btn" title="房码加入" data-act="open-join">${UI_ICONS.keyJoin}</button>
+          <button class="icon-btn ${state.refreshing ? 'spin' : ''}" title="刷新" data-act="refresh">${UI_ICONS.refresh}</button>
+        </div>
+      </div>
+      ${activeRoom ? renderHeroShell(skinId, activeRoom, skin, ph) : `<div class="idle-bar"><span class="idle-dot"></span><span>未连接 VPN · 点击下方房间加入</span></div>`}
+      <div class="section-label"><span>联机大厅</span><span class="mono">${skin.badge}</span></div>
+      ${rooms.map(r => {
+        const owner = isOwnerOf(r), joined = isMemberOf(r), here = state.activeCode === r.code && state.vpnPhase === 'connected', canDetail = joined || roleAdmin;
+        return `<div class="room-card ${here ? 'is-active' : ''} ${canDetail ? 'clickable' : ''}" ${canDetail ? `data-act="open-detail" data-code="${esc(r.code)}"` : ''}>
+          <div class="room-top">
+            <div class="room-name-row"><span class="room-name">${esc(r.name)}</span>${r.hasPwd ? `<span style="color:var(--warn);display:inline-flex">${UI_ICONS.lock}</span>` : ''}${here ? `<span class="badge ok"><span class="badge-dot"></span>已连接</span>` : owner ? `<span class="badge warn">房主</span>` : ''}</div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button class="icon-btn sm ${here ? 'ok-soft' : 'ok'}" data-act="join-room" data-code="${esc(r.code)}" ${here ? 'disabled' : ''}>${here ? UI_ICONS.connected : UI_ICONS.join}</button>
+              ${(owner || roleAdmin) ? `<button class="icon-btn sm danger-soft" data-act="req-close" data-code="${esc(r.code)}">${UI_ICONS.stop}</button>` : r.isMember ? `<button class="icon-btn sm danger-soft" data-act="req-leave" data-code="${esc(r.code)}">${UI_ICONS.leave}</button>` : ''}
+            </div>
+          </div>
+          <div class="room-meta-row"><span>房码</span><span class="code-chip"><span class="code-chip-dot"></span>${esc(r.code)}</span><button class="icon-btn xs" style="color:var(--ok);background:var(--ok-soft);border-color:transparent" data-act="copy-code" data-val="${esc(r.code)}">${UI_ICONS.copy}</button><span class="mono">· ${r.members.length}/${r.max}</span></div>
+          ${joined ? `<div class="room-param-row"><div style="display:flex;align-items:center;gap:6px"><span style="color:var(--text);font-weight:700">EasyN2N参数</span><button class="icon-btn xs" style="color:var(--ok);background:var(--ok-soft);border-color:transparent" data-act="open-easyn2n" data-code="${esc(r.code)}">${UI_ICONS.copy}</button></div><span style="display:inline-flex;align-items:center;gap:2px;color:var(--faint)">详情 ${UI_ICONS.chevron}</span></div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  function renderGamesTab(keyPrefix, activeTab) {
+    return `<div class="tab-pane ${activeTab === 'games' ? 'active' : 'inactive'}" data-scroll-key="${keyPrefix}:games">
+      <div class="screen-head"><div><h1 class="screen-title">游戏</h1><div class="screen-sub">已安装 <span class="mono">2/4</span></div></div></div>
+      ${GAMES.filter(g => g.installed).map(g => `<div class="game-card"><div class="game-icon">${UI_ICONS[g.icon]}</div><div class="game-info"><div class="game-name">${esc(g.label)}</div><div class="game-pkg">${esc(g.pkg)}</div></div><button class="btn btn-ok btn-sm" data-act="open-game" data-label="${esc(g.label)}" data-installed="1">打开</button></div>`).join('')}
+      ${GAMES.filter(g => !g.installed).map(g => `<div class="game-card uninstalled" data-act="open-game" data-label="${esc(g.label)}" data-installed="0"><div class="game-icon" style="background:var(--inset);border:1px solid var(--border);color:var(--faint)">${UI_ICONS.defaultApp}</div><div class="game-info"><div class="game-name" style="color:var(--muted)">${esc(g.label)}</div><div class="game-pkg">未安装 · ${esc(g.pkg)}</div></div></div>`).join('')}
+    </div>`;
+  }
+
+  function renderSettingsTab(keyPrefix, activeTab, skin, mode, isLocked) {
+    const c = skin.colors[mode];
+    return `<div class="tab-pane ${activeTab === 'settings' ? 'active' : 'inactive'}" data-scroll-key="${keyPrefix}:settings">
+      <div class="screen-head"><div><h1 class="screen-title">设置</h1><div class="screen-sub">账号、外观皮肤与版本更新</div></div></div>
+      <div class="card"><div class="account-row"><div class="avatar">M</div><div><div style="font-size:15px;font-weight:800">演示玩家</div><div class="mono" style="font-size:12px;color:var(--muted)">player@example.com</div></div></div></div>
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="card-title">外观模式</div>
+        <div class="segmented"><button class="seg-btn" data-act="set-mode" data-val="auto">跟随系统</button><button class="seg-btn ${mode === 'dark' ? 'active' : ''}" data-act="set-mode" data-val="dark">深色</button><button class="seg-btn ${mode === 'light' ? 'active' : ''}" data-act="set-mode" data-val="light">浅色</button></div>
+        <button class="skin-entry-row" data-act="open-skin-lib">
+          <div style="display:flex;align-items:center;gap:9px"><div class="skin-dots"><span class="skin-dot" style="background:${c.accent}"></span><span class="skin-dot" style="background:${c.ok}"></span><span class="skin-dot" style="background:${c.warn}"></span></div><div><div style="font-size:12.5px;font-weight:800">主题皮肤</div><div style="font-size:11px;color:var(--muted)">${isLocked ? '已锁定 · ' : '自动 · '}${skin.name}</div></div></div>
+          <span style="color:var(--faint)">${UI_ICONS.chevron}</span>
+        </button>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:9px">
+        <div style="display:flex;align-items:center;justify-content:space-between"><div class="card-title">检查更新</div><span class="badge ok">v1.1.0 (5)</span></div>
+        <div class="card-body">当前版本：<span class="mono" style="color:var(--text)">1.1.0（5）</span></div>
+        ${state.updateStatus === 'downloading' ? `<div class="progress-track"><div class="progress-fill" style="width:${state.updateProgress}%"></div></div>` : ''}
+        <button class="btn btn-ok btn-sm" data-act="check-update">检查更新</button>
+      </div>
+      <div style="margin-top:auto;padding-top:10px"><button class="btn btn-primary btn-fill" style="height:42px" data-act="req-logout">退出登录</button></div>
+    </div>`;
+  }
+
+  function renderBottomNav(activeTab, skin) {
+    return `<nav class="bottom-nav">
+      <button class="nav-item ${activeTab === 'rooms' ? 'active' : ''}" data-act="nav-tab" data-val="rooms">${skin.tabs.room}<span>房间</span></button>
+      <button class="nav-item ${activeTab === 'games' ? 'active' : ''}" data-act="nav-tab" data-val="games">${skin.tabs.game}<span>游戏</span></button>
+      <button class="nav-item ${activeTab === 'settings' ? 'active' : ''}" data-act="nav-tab" data-val="settings">${skin.tabs.settings}<span>设置</span></button>
+    </nav>`;
+  }
+
+  function renderSkinLibrarySheet(resolved, mode) {
+    return `<div class="sheet-head"><div><div class="sheet-title">主题皮肤库</div><div class="sheet-sub">8 套独立动画背景与摇晃悬挂物</div></div><button class="icon-btn sm" data-act="close-ov">${UI_ICONS.close}</button></div>
+      <button class="auto-skin-card ${state.skinPref === 'auto' ? 'selected' : ''}" data-act="pick-skin" data-val="auto">
+        <div style="display:flex;align-items:center;gap:10px"><div style="width:36px;height:36px;border-radius:11px;background:var(--ok);color:var(--on-ok);display:grid;place-items:center">${UI_ICONS.spark}</div><div><div style="font-size:13.2px;font-weight:800">自动（跟随节日）</div><div style="font-size:10.8px;color:var(--muted)">命中：${SKINS[resolved.autoSkin].name}</div></div></div>
+        ${state.skinPref === 'auto' ? `<span class="badge ok">${UI_ICONS.connected} 使用中</span>` : `<span class="badge">启用</span>`}
+      </button>
+      <div class="skin-cart-grid">${SKIN_LIST.map(id => {
+        const s = SKINS[id], c = s.colors[mode], sel = state.skinPref === id;
+        return `<button class="skin-cart ${sel ? 'selected' : ''}" data-act="pick-skin" data-val="${id}"><div class="skin-cart-stripe"><div style="background:${c.accent}"></div><div style="background:${c.ok}"></div><div style="background:${c.warn}"></div></div><div class="skin-cart-body"><div class="skin-cart-top"><div class="skin-cart-icon" style="background:${c.accent}">${s.brandSvg.replace(/width="28" height="28"/, 'width="19" height="19"')}</div>${sel ? '<span class="badge accent" style="height:18px;padding:0 6px;font-size:9px">锁定</span>' : ''}</div><div class="skin-cart-name">${s.name}</div><div class="skin-cart-date">${s.windowText}</div></div></button>`;
+      }).join('')}</div>`;
+  }
+
+  function renderOverlay(ov, resolved, mode) {
+    if (!ov) return '';
+    const r = getOverlayRoom();
+    if (ov === 'SKIN_LIBRARY' || ov === 'CREATE' || ov === 'JOIN' || ov === 'EASYN2N' || ov === 'DETAIL') {
+      let inner = '';
+      if (ov === 'SKIN_LIBRARY') inner = renderSkinLibrarySheet(resolved, mode);
+      else if (ov === 'CREATE') inner = `<div class="sheet-head"><div><div class="sheet-title">创建房间</div></div><button class="icon-btn sm" data-act="close-ov">${UI_ICONS.close}</button></div><div class="field"><label class="field-label">房间名称</label><input class="input" data-bind="roomName" value="${esc(state.form.roomName)}" placeholder="例如：周末开黑"></div><div class="field"><label class="field-label">人数上限</label><input class="input mono" type="number" data-bind="roomCapacity" value="${esc(state.form.roomCapacity)}"></div><div class="dialog-actions"><button class="btn" data-act="close-ov">取消</button><button class="btn btn-primary" data-act="submit-create">创建并连接</button></div>`;
+      else if (ov === 'JOIN') inner = `<div class="sheet-head"><div><div class="sheet-title">房码加入</div></div><button class="icon-btn sm" data-act="close-ov">${UI_ICONS.close}</button></div><div class="field"><label class="field-label">六位房间码</label><input class="input mono" maxlength="6" data-bind="roomCode" value="${esc(state.form.roomCode || state.joinPrefillCode)}" placeholder="ROOM88"></div><div class="dialog-actions"><button class="btn" data-act="close-ov">取消</button><button class="btn btn-primary" data-act="submit-join">加入并连接</button></div>`;
+      else if (ov === 'EASYN2N') {
+        const p = buildDemoParams(r);
+        inner = `<div class="sheet-head"><div><div class="sheet-title">EasyN2N 联机参数</div></div><button class="icon-btn sm" data-act="close-ov">${UI_ICONS.close}</button></div><div class="segmented"><button class="seg-btn ${state.easyN2nTab === 0 ? 'active' : ''}" data-act="easy-tab" data-val="0">各项信息</button><button class="seg-btn ${state.easyN2nTab === 1 ? 'active' : ''}" data-act="easy-tab" data-val="1">和 Easy N2N(小黄鸭) 玩</button></div>${state.easyN2nTab === 0 ? [['服务器地址', p.server, false], ['小组名称 (-c)', p.community, true], ['加密密钥 (-k)', p.key, true]].map(([lbl, val, sens]) => `<div class="copy-row"><div class="copy-row-text"><div class="copy-row-label">${lbl}${sens ? '<span class="sens-tag">敏感</span>' : ''}</div><div class="copy-row-val">${esc(val)}</div></div><button class="icon-btn ok-soft sm" data-act="copy-val" data-val="${esc(val)}" data-label="${lbl}">${UI_ICONS.copy}</button></div>`).join('') : `<div class="sub-panel"><div class="link-box">${esc(p.shareLink)}</div><button class="btn btn-primary btn-fill" data-act="copy-val" data-val="${esc(p.shareLink)}" data-label="EasyN2N 链接">复制</button></div>`}`;
+      } else if (ov === 'DETAIL' && r) {
+        inner = `<div class="sheet-head"><div><div class="sheet-title">${esc(r.name)}</div><div class="sheet-sub">${esc(r.code)} · ${r.members.length}/${r.max}</div></div><button class="icon-btn sm" data-act="close-ov">${UI_ICONS.close}</button></div><div class="sub-panel"><div class="card-title" style="font-size:13px">在线成员</div>${r.members.map(m => `<div class="member-row"><div class="member-left"><div class="mini-avatar">${esc(m.name.slice(0, 1))}</div><span>${esc(m.name)}</span></div>${(!m.isOwner && (isOwnerOf(r) || isAdminRole())) ? `<button class="icon-btn danger-soft sm" data-act="req-kick" data-code="${esc(r.code)}" data-mid="${esc(m.id)}" data-mname="${esc(m.name)}">${UI_ICONS.kick}</button>` : ''}</div>`).join('')}</div>${r.bans.length ? `<div class="sub-panel" style="border-color:var(--danger)"><div class="card-title" style="font-size:13px;color:var(--danger)">已拉黑</div>${r.bans.map(b => `<div class="member-row"><span>${esc(b.name)}</span><button class="btn btn-ghost btn-sm" data-act="unban" data-code="${esc(r.code)}" data-bid="${esc(b.id)}">解除拉黑</button></div>`).join('')}</div>` : ''}`;
+      }
+      return `<div class="overlay-root sheet-mode" data-act="scrim-close"><div class="sheet-panel" data-stop="1"><div class="sheet-handle"></div>${inner}</div></div>`;
+    }
+    let inner = '', dismiss = true;
+    if (ov === 'CONFIRM_LEAVE') inner = `<div class="dialog-title">离开房间</div><div class="dialog-body">离开后自动断开 VPN。</div><div class="dialog-actions"><button class="btn" data-act="close-ov">取消</button><button class="btn btn-primary" data-act="confirm-leave" data-code="${esc(r ? r.code : '')}">确认离开</button></div>`;
+    else if (ov === 'CONFIRM_CLOSE') inner = `<div class="dialog-title">结束房间</div><div class="dialog-body">结束房间后所有成员断开 VPN。</div><div class="dialog-actions"><button class="btn" data-act="close-ov">取消</button><button class="btn btn-primary" data-act="confirm-close" data-code="${esc(r ? r.code : '')}">确认结束</button></div>`;
+    else if (ov === 'CONFIRM_CREATE_SWITCH') inner = `<div class="dialog-title">已在房间中</div><div class="dialog-body">创建新房间将退出当前房间。</div><div class="dialog-actions"><button class="btn" data-act="close-ov">取消</button><button class="btn btn-primary" data-act="confirm-create-switch">继续创建</button></div>`;
+    else if (ov === 'CONFIRM_OWNER_LOGOUT') inner = `<div class="dialog-title">退出登录</div><div class="dialog-body">你是房主，退登将解散房间。</div><div class="dialog-actions"><button class="btn" data-act="close-ov">取消</button><button class="btn btn-primary" data-act="confirm-logout">解散并退出</button></div>`;
+    else if (ov === 'CONFIRM_KICK') { const pk = state.pendingKick || { memberName: '阿杰', ban: false }; inner = `<div class="dialog-title">踢出成员</div><div class="dialog-body">确定踢出「${esc(pk.memberName)}」？</div><div class="check-row" data-act="toggle-kick-ban"><div class="check-box ${pk.ban ? 'checked' : ''}">${pk.ban ? UI_ICONS.connected : ''}</div><span>不允许该用户再次加入</span></div><div class="dialog-actions"><button class="btn" data-act="back-detail">取消</button><button class="btn btn-primary" data-act="confirm-kick">确认踢出</button></div>`; }
+    else if (ov === 'NOTES') inner = `<div class="dialog-title">更新说明</div><div class="dialog-body">已上线全主题动态背景与摇晃悬挂物。</div><button class="btn btn-ghost btn-fill" data-act="close-ov">关闭</button>`;
+    else if (ov === 'BLOCKED') { dismiss = false; inner = `<div class="dialog-title">需要更新 Maser</div><div class="dialog-body">请更新到最新版本后继续使用。</div><button class="btn btn-primary btn-fill" data-act="install-update">安装更新（退出拦截）</button>`; }
+    return `<div class="overlay-root dialog-mode" ${dismiss ? 'data-act="scrim-close"' : ''}><div class="dialog-panel" data-stop="1">${inner}</div></div>`;
+  }
+
+  function renderPhone(skinId, opts) {
+    const skin = SKINS[skinId];
+    const vpnOn = opts.screen === 'shell' && state.activeCode && state.vpnPhase === 'connected';
+    return `<div class="phone-bezel"><div class="phone-screen" data-skin="${skinId}" data-mode="${state.mode}">
+      <canvas class="bg-canvas" width="390" height="844" data-skin="${skinId}" data-mode="${state.mode}"></canvas>
+      <div class="hang-ornament">${HANG_SVGS[skinId]}</div>
+      <div class="phone-punch"></div>
+      <div class="status-bar"><span>3:20</span><div class="status-right">${vpnOn ? '<span class="vpn-chip">VPN</span>' : ''}${UI_ICONS.wifi}${UI_ICONS.battery}</div></div>
+      <div class="app-root">
+        ${opts.screen === 'auth' ? renderAuth(skin) : `<div class="tab-stack">${renderRoomsTab(opts.keyPrefix, opts.tab, skinId, skin)}${renderGamesTab(opts.keyPrefix, opts.tab)}${renderSettingsTab(opts.keyPrefix, opts.tab, skin, state.mode, opts.isLocked)}</div>${renderBottomNav(opts.tab, skin)}`}
+      </div>
+      ${renderOverlay(opts.overlay, opts.resolved, state.mode)}
+      ${opts.flash ? `<div class="cold-boot-flash"><div class="brand-mark">${skin.brandSvg}</div><div style="font-size:12px;font-weight:700;color:var(--muted)">冷启动解析：${skin.name}</div></div>` : ''}
+      <div class="phone-toast ${state.toast ? 'show' : ''}">${esc(state.toast)}</div>
+      <div class="gesture-pill"></div>
+    </div></div>`;
+  }
+
+  function renderSpecPanel(resolved) {
+    const s = SKINS[resolved.effectiveSkin], c = s.colors[state.mode];
+    return `<aside class="spec-panel">
+      <div class="spec-section"><div class="spec-kicker">${s.archName} · ${s.id.toUpperCase()}</div><div class="spec-title">${s.name} · ${s.badge}</div><p class="spec-desc">${s.desc}</p></div>
+      <div class="spec-divider"></div>
+      <div class="spec-section"><div class="spec-kicker">动态视觉与独立架构清单</div><div class="spec-meta-grid">
+        <div class="spec-meta-card"><div class="spec-meta-k">卡片造型</div><div class="spec-meta-v">${s.arch.card}</div></div>
+        <div class="spec-meta-card"><div class="spec-meta-k">Hero 架构</div><div class="spec-meta-v">${s.arch.hero}</div></div>
+        <div class="spec-meta-card"><div class="spec-meta-k">动态背景与粒子</div><div class="spec-meta-v">${s.arch.fx}</div></div>
+        <div class="spec-meta-card"><div class="spec-meta-k">顶部摇晃悬挂物</div><div class="spec-meta-v">${s.arch.hang}</div></div>
+      </div></div>
+      <div class="spec-section"><div class="spec-kicker">专属徽标 &amp; 三 Tab 图标</div><div class="asset-preview-row">
+        <div class="asset-box"><div class="asset-box-icon" style="background:${c.accent};color:#fff">${s.brandSvg}</div><div class="asset-box-label">主徽标</div></div>
+        <div class="asset-box"><div class="asset-box-icon" style="background:${c.surface};color:${c.accent};border:1px solid rgba(255,255,255,0.16)">${s.tabs.room}</div><div class="asset-box-label">${s.tabNames.room}</div></div>
+        <div class="asset-box"><div class="asset-box-icon" style="background:${c.surface};color:${c.ok};border:1px solid rgba(255,255,255,0.16)">${s.tabs.game}</div><div class="asset-box-label">${s.tabNames.game}</div></div>
+        <div class="asset-box"><div class="asset-box-icon" style="background:${c.surface};color:${c.warn};border:1px solid rgba(255,255,255,0.16)">${s.tabs.settings}</div><div class="asset-box-label">${s.tabNames.settings}</div></div>
+      </div></div>
+      <div class="spec-section"><div class="spec-kicker">冷启动解析轨迹 &amp; config JSON</div><div class="trace-box"><strong>● 解析结果：</strong>${esc(resolved.sourceTrace)}</div><pre class="json-box">${esc(JSON.stringify({ theme: resolved.serverThemeJson }, null, 2))}</pre></div>
+      <div class="spec-actions">
+        <button class="wb-btn pill" data-act="wb-tab" data-val="rooms">房间</button><button class="wb-btn pill" data-act="wb-tab" data-val="games">游戏</button>
+        <button class="wb-btn pill" data-act="wb-tab" data-val="settings">设置</button><button class="wb-btn pill" data-act="wb-ov" data-val="SKIN_LIBRARY">皮肤库</button>
+        <button class="wb-btn pill" data-act="wb-ov" data-val="EASYN2N">双Tab复制</button><button class="wb-btn pill" data-act="wb-ov" data-val="DETAIL">房间详情</button>
+      </div>
+    </aside>`;
+  }
+
+  function render() {
+    captureScrolls();
+    const resolved = resolveStartupTheme();
+    renderWorkbenchHeader(resolved);
+    const stage = document.getElementById('wbStage');
+    if (state.view === 'single') {
+      stage.innerHTML = `<div class="single-layout">${renderPhone(resolved.effectiveSkin, { keyPrefix: 'single', screen: state.screen, tab: state.tab, overlay: state.overlay, resolved, isLocked: state.skinPref !== 'auto', flash: state.coldFlash })}${renderSpecPanel(resolved)}</div>`;
+    } else {
+      const gp = state.gridPage;
+      stage.innerHTML = `<div class="grid-layout">${SKIN_LIST.map(id => {
+        const s = SKINS[id], c = s.colors[state.mode], cur = resolved.effectiveSkin === id;
+        return `<div class="grid-col">
+          <div class="grid-head ${cur ? 'is-current' : ''}"><div><div class="grid-head-title"><span class="grid-swatch-dot" style="background:${c.accent}"></span>${s.name}${cur ? ' · 当前' : ''}</div><div class="grid-head-sub">${s.arch.fx}</div></div><button class="grid-enter" data-act="enter-single" data-val="${id}">单机体验</button></div>
+          <div class="grid-scale-box">${renderPhone(id, { keyPrefix: 'grid-' + id, screen: gp === 'auth' ? 'auth' : 'shell', tab: gp === 'library' ? 'settings' : gp === 'auth' ? 'rooms' : gp, overlay: gp === 'library' ? 'SKIN_LIBRARY' : null, resolved, isLocked: state.skinPref === id, flash: false })}</div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+    restoreScrolls();
+    startAnimationLoop();
+  }
+
+  function triggerColdBoot() { const r = resolveStartupTheme(); state.coldFlash = true; state.overlay = null; state.view = 'single'; render(); showToast('冷启动 → ' + SKINS[r.effectiveSkin].name); setTimeout(() => { state.coldFlash = false; }, 650); }
+  function startConnect(code) { clearTimeout(connectTimer); state.activeCode = code; state.vpnPhase = 'connecting'; state.overlay = null; render(); connectTimer = setTimeout(() => { state.vpnPhase = 'connected'; showToast('已连接，可前往「游戏」启动联机'); render(); }, 620); }
+  function startUpdateFlow() { clearInterval(updateTimer); state.updateStatus = 'checking'; state.updateProgress = 0; render(); setTimeout(() => { state.updateStatus = 'downloading'; render(); updateTimer = setInterval(() => { state.updateProgress = Math.min(100, state.updateProgress + 18); if (state.updateProgress >= 100) { clearInterval(updateTimer); state.updateStatus = 'ready'; showToast('已下载并校验更新包'); } render(); }, 170); }, 480); }
+
+  document.addEventListener('change', e => { const act = e.target && e.target.getAttribute && e.target.getAttribute('data-act'); if (act === 'sim-date') { state.simDate = e.target.value || '2026-12-26'; render(); } });
+  document.addEventListener('input', e => { const key = e.target && e.target.getAttribute && e.target.getAttribute('data-bind'); if (!key) return; state.form[key] = e.target.value; document.querySelectorAll(`[data-bind="${key}"]`).forEach(el => { if (el !== e.target) el.value = e.target.value; }); });
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-act]'); if (!btn) return;
+    const act = btn.getAttribute('data-act'); if (act === 'sim-date') return;
+    const val = btn.getAttribute('data-val'), code = btn.getAttribute('data-code');
+    if (act === 'scrim-close') { if (e.target.closest('[data-stop]')) return; state.overlay = null; render(); return; }
+    if (['join-room', 'req-close', 'req-leave', 'copy-code', 'open-easyn2n'].includes(act)) e.stopPropagation();
+    switch (act) {
+      case 'wb-view': state.view = val; render(); break;
+      case 'wb-grid-page': state.gridPage = val; render(); break;
+      case 'wb-mode': state.mode = val; render(); break;
+      case 'wb-role': state.role = val; syncRoleRooms(); render(); break;
+      case 'wb-tab': state.view = 'single'; state.screen = 'shell'; state.tab = val; state.overlay = null; render(); break;
+      case 'pick-date': state.simDate = val; render(); break;
+      case 'cold-boot': triggerColdBoot(); break;
+      case 'enter-single': state.skinPref = val; state.view = 'single'; state.overlay = null; state.screen = state.gridPage === 'auth' ? 'auth' : 'shell'; state.tab = state.gridPage === 'library' ? 'settings' : state.gridPage === 'auth' ? 'rooms' : state.gridPage; render(); break;
+      case 'open-skin-lib': state.overlay = 'SKIN_LIBRARY'; render(); break;
+      case 'pick-skin': state.skinPref = val; showToast(val === 'auto' ? '已切回「自动（跟随节日）」' : '已锁定：' + SKINS[val].name); render(); break;
+      case 'set-mode': if (val !== 'auto') state.mode = val; showToast(val === 'dark' ? '已切换深色模式' : '已切换浅色模式'); render(); break;
+      case 'wb-ov': state.view = 'single'; state.screen = 'shell'; if (val === 'CONFIRM_KICK') { const rm = getActiveRoom() || state.rooms[0], t = rm.members.find(m => !m.isOwner) || { id: 'm2', name: '阿杰' }; state.overlayRoomCode = rm.code; state.pendingKick = { roomCode: rm.code, memberId: t.id, memberName: t.name, ban: false }; } else state.overlayRoomCode = state.activeCode || state.rooms[0].code; state.overlay = val; render(); break;
+      case 'auth-tab': state.authTab = val; render(); break;
+      case 'send-code': state.authCooldown = 60; clearInterval(cooldownTimer); cooldownTimer = setInterval(() => { state.authCooldown -= 1; if (state.authCooldown <= 0) clearInterval(cooldownTimer); render(); }, 1000); render(); break;
+      case 'auth-submit': state.screen = 'shell'; state.authBanner = 'none'; state.tab = 'rooms'; showToast('登录成功'); render(); break;
+      case 'nav-tab': if (state.view === 'grid') state.gridPage = val; state.tab = val; render(); break;
+      case 'refresh': state.refreshing = true; render(); setTimeout(() => { state.refreshing = false; showToast('大厅已刷新'); render(); }, 520); break;
+      case 'req-create': state.overlay = getActiveRoom() ? 'CONFIRM_CREATE_SWITCH' : 'CREATE'; render(); break;
+      case 'confirm-create-switch': state.overlay = 'CREATE'; render(); break;
+      case 'open-join': state.joinPrefillCode = ''; state.form.roomCode = ''; state.overlay = 'JOIN'; render(); break;
+      case 'submit-create': { const name = (state.form.roomName || '').trim() || '新建联机房间', cap = Math.max(1, Math.min(100, parseInt(state.form.roomCapacity, 10) || 16)), nc = 'MS' + Math.floor(1000 + Math.random() * 8999); state.rooms.unshift({ code: nc, name, owner: '我', ownerId: 'me', max: cap, hasPwd: false, isMember: true, ip: '10.64.0.' + Math.floor(40 + Math.random() * 80), members: [{ id: 'me', name: '我', isOwner: true }], bans: [] }); state.role = 'owner'; startConnect(nc); break; }
+      case 'submit-join': { const rc = (state.form.roomCode || state.joinPrefillCode || 'ROOM88').trim().toUpperCase(), t = state.rooms.find(rm => rm.code === rc) || state.rooms[0]; if (t) { t.isMember = true; startConnect(t.code); } break; }
+      case 'join-room': { const t = state.rooms.find(rm => rm.code === code); if (t) { t.isMember = true; startConnect(t.code); } break; }
+      case 'open-easyn2n': state.overlayRoomCode = code; state.easyN2nTab = 0; state.overlay = 'EASYN2N'; render(); break;
+      case 'easy-tab': state.easyN2nTab = Number(val); render(); break;
+      case 'open-detail': state.overlayRoomCode = code; state.overlay = 'DETAIL'; render(); break;
+      case 'req-kick': state.pendingKick = { roomCode: code, memberId: btn.getAttribute('data-mid'), memberName: btn.getAttribute('data-mname'), ban: false }; state.overlay = 'CONFIRM_KICK'; render(); break;
+      case 'toggle-kick-ban': if (state.pendingKick) state.pendingKick.ban = !state.pendingKick.ban; render(); break;
+      case 'back-detail': state.overlay = 'DETAIL'; render(); break;
+      case 'confirm-kick': { if (state.pendingKick) { const rm = state.rooms.find(x => x.code === state.pendingKick.roomCode); if (rm) { rm.members = rm.members.filter(m => m.id !== state.pendingKick.memberId); if (state.pendingKick.ban && !rm.bans.some(b => b.id === state.pendingKick.memberId)) rm.bans.push({ id: state.pendingKick.memberId, name: state.pendingKick.memberName }); } } state.pendingKick = null; state.overlay = 'DETAIL'; render(); break; }
+      case 'unban': { const rm = state.rooms.find(x => x.code === code); if (rm) rm.bans = rm.bans.filter(b => b.id !== btn.getAttribute('data-bid')); render(); break; }
+      case 'req-leave': state.overlayRoomCode = code; state.overlay = 'CONFIRM_LEAVE'; render(); break;
+      case 'confirm-leave': { const rm = state.rooms.find(x => x.code === code); if (rm) rm.isMember = false; if (state.activeCode === code) { state.activeCode = null; state.vpnPhase = 'idle'; } state.overlay = null; showToast('已离开房间并断开 VPN'); render(); break; }
+      case 'req-close': state.overlayRoomCode = code; state.overlay = 'CONFIRM_CLOSE'; render(); break;
+      case 'confirm-close': { state.rooms = state.rooms.filter(x => x.code !== code); if (state.activeCode === code) { state.activeCode = null; state.vpnPhase = 'idle'; } state.overlay = null; showToast('房间已结束并断开 VPN'); render(); break; }
+      case 'req-logout': if (isOwnerOf(getActiveRoom())) { state.overlay = 'CONFIRM_OWNER_LOGOUT'; render(); } else { state.screen = 'auth'; state.activeCode = null; state.vpnPhase = 'idle'; render(); } break;
+      case 'confirm-logout': state.rooms = state.rooms.filter(x => x.code !== state.activeCode); state.activeCode = null; state.vpnPhase = 'idle'; state.overlay = null; state.screen = 'auth'; render(); break;
+      case 'copy-ip': copyDemo(val, '内网 IP'); break;
+      case 'copy-code': copyDemo(val, '房间码'); break;
+      case 'copy-val': copyDemo(val, btn.getAttribute('data-label') || ''); break;
+      case 'open-game': if (btn.getAttribute('data-installed') !== '1') showToast('你需要安装对应应用才能启动该应用'); else if (!getActiveRoom() || state.vpnPhase !== 'connected') showToast('你需要先加入一个房间并连接VPN'); else showToast('正在通过 N2N 隧道启动 ' + btn.getAttribute('data-label') + '…'); break;
+      case 'check-update': startUpdateFlow(); break;
+      case 'install-update': state.overlay = null; state.updateStatus = 'idle'; render(); break;
+      case 'close-ov': state.overlay = null; render(); break;
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

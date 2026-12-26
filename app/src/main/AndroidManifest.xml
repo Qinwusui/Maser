@@ -1,76 +1,105 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    package="com.wusui.server">
-    <!-- 允许联网 -->
-
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.INTERNET" /> <!-- 获取GSM（2g）、WCDMA（联通3g）等网络状态的信息 -->
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /> <!-- 获取wifi网络状态的信息 -->
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" /> <!-- 保持CPU 运转，屏幕和键盘灯有可能是关闭的,用于文件上传和下载 -->
-    <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE"
-        tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.VIBRATE" /><!--振动-->
-    <uses-permission
-        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        tools:ignore="ScopedStorage" />
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
-    <application
-        android:name=".MyApplication"
-        android:icon="@drawable/ic_icon"
-        android:label="@string/app_name"
-        android:supportsRtl="true"
-        android:theme="@style/AppTheme"
-        android:usesCleartextTraffic="true"
-        tools:targetApi="q"
-        android:extractNativeLibs="true"
-        android:allowBackup="true">
-        <uses-library
-            android:name="org.apache.http.legacy"
-            android:required="false" />
-        <activity
-            android:name="com.wusui.server.activity.Launcher"
-            android:theme="@style/LaunchTheme"
-            android:exported="true">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <application android:name=".App" android:allowBackup="false" android:icon="@mipmap/ic_launcher_default"
+        android:roundIcon="@mipmap/ic_launcher_default"
+        android:label="@string/app_name" android:supportsRtl="true" android:usesCleartextTraffic="false" android:theme="@style/Theme.Maser">
+        <activity android:name=".ui.MainActivity" android:exported="true" android:launchMode="singleTop">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${inviteHost}" android:pathPrefix="/invite/" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="maser" android:host="invite" />
+            </intent-filter>
+        </activity>
+        <activity-alias android:name=".ui.LauncherDefault" android:targetActivity=".ui.MainActivity"
+            android:enabled="true" android:exported="true" android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_default" android:roundIcon="@mipmap/ic_launcher_default">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-        <activity
-            android:name="com.wusui.server.activity.MainActivity"
-            android:label="@string/app_name"
-            android:launchMode="singleTask"
-            android:theme="@style/AppTheme"
-            android:exported="true">
-        </activity>
-        <activity android:name=".activity.Firstuse"
-            android:theme="@style/AppTheme"/>
-        <activity
-            android:name="de.blinkt.openvpn.DisconnectVPNActivity"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:taskAffinity=".DisconnectVPN"
-            android:theme="@style/dialog" />
-
-        <service
-            android:name="de.blinkt.openvpn.core.OpenVPNService"
-            android:permission="android.permission.BIND_VPN_SERVICE"
-            android:exported="true">
+        </activity-alias>
+        <activity-alias android:name=".ui.LauncherChristmas" android:targetActivity=".ui.MainActivity"
+            android:enabled="false" android:exported="true" android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_christmas" android:roundIcon="@mipmap/ic_launcher_christmas">
             <intent-filter>
-                <action android:name="android.net.VpnService" />
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ui.LauncherSpringFestival" android:targetActivity=".ui.MainActivity"
+            android:enabled="false" android:exported="true" android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_spring_festival" android:roundIcon="@mipmap/ic_launcher_spring_festival">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ui.LauncherLanternFestival" android:targetActivity=".ui.MainActivity"
+            android:enabled="false" android:exported="true" android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_lantern_festival" android:roundIcon="@mipmap/ic_launcher_lantern_festival">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ui.LauncherQingming" android:targetActivity=".ui.MainActivity"
+            android:enabled="false" android:exported="true" android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_qingming" android:roundIcon="@mipmap/ic_launcher_qingming">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ui.LauncherDragonBoat" android:targetActivity=".ui.MainActivity"
+            android:enabled="false" android:exported="true" android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_dragon_boat" android:roundIcon="@mipmap/ic_launcher_dragon_boat">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ui.LauncherZhongyuan" android:targetActivity=".ui.MainActivity"
+            android:enabled="false" android:exported="true" android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_zhongyuan" android:roundIcon="@mipmap/ic_launcher_zhongyuan">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ui.LauncherMidAutumn" android:targetActivity=".ui.MainActivity"
+            android:enabled="false" android:exported="true" android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_mid_autumn" android:roundIcon="@mipmap/ic_launcher_mid_autumn">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <service android:name=".vpn.MaserVpnService" android:process=":vpn" android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="specialUse" android:exported="false">
+            <intent-filter><action android:name="android.net.VpnService" /></intent-filter>
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="n2n_virtual_lan_vpn" />
         </service>
-        <!--适配华为（huawei）刘海屏-->
-        <meta-data
-            android:name="android.notch_support"
-            android:value="true" />
-        <!--适配小米（xiaomi）刘海屏-->
-        <meta-data
-            android:name="notch.config"
-            android:value="portrait|landscape" />
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths" />
+        </provider>
+        <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup"
+            android:exported="false" tools:node="merge">
+            <meta-data android:name="androidx.work.WorkManagerInitializer" tools:node="remove" />
+        </provider>
     </application>
-
 </manifest>

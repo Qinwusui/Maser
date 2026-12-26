@@ -1,0 +1,3431 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maser UI 主题原型评审台 — A / B / C 三方案交互对比</title>
+<style>
+  :root {
+    --wb-bg: #0B0D11;
+    --wb-panel: #12151C;
+    --wb-panel-2: #181C26;
+    --wb-border: rgba(255, 255, 255, 0.09);
+    --wb-border-strong: rgba(255, 255, 255, 0.16);
+    --wb-text: #F2F4F8;
+    --wb-muted: #9AA3B5;
+    --wb-faint: #677084;
+    --wb-accent: #3B82F6;
+    --wb-accent-soft: rgba(59, 130, 246, 0.16);
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--wb-bg);
+    color: var(--wb-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  button, input {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===================== Reviewer Workbench Chrome ===================== */
+  .wb-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(11, 13, 17, 0.90);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--wb-border);
+    padding: 10px 18px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .wb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .wb-row-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .wb-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .wb-brand-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #1E293B, #0F172A);
+    border: 1px solid var(--wb-border-strong);
+  }
+  .wb-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--wb-text);
+  }
+  .wb-subtitle {
+    font-size: 11px;
+    color: var(--wb-faint);
+    margin-left: 6px;
+  }
+  .wb-group {
+    display: inline-flex;
+    align-items: center;
+    background: var(--wb-panel);
+    border: 1px solid var(--wb-border);
+    border-radius: 9px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .wb-group-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--wb-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0 7px 0 8px;
+    user-select: none;
+  }
+  .wb-btn {
+    height: 27px;
+    padding: 0 10px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--wb-muted);
+    background: transparent;
+    transition: background 140ms ease, color 140ms ease;
+    white-space: nowrap;
+  }
+  .wb-btn:hover {
+    color: var(--wb-text);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .wb-btn.active {
+    color: #FFFFFF;
+    background: #2563EB;
+    font-weight: 600;
+  }
+  .wb-btn.pill {
+    height: 25px;
+    padding: 0 9px;
+    border-radius: 6px;
+    background: var(--wb-panel);
+    border: 1px solid var(--wb-border);
+    font-size: 11px;
+  }
+  .wb-btn.pill:hover {
+    border-color: var(--wb-border-strong);
+    background: var(--wb-panel-2);
+  }
+  .wb-btn.pill.warn {
+    color: #FCA5A5;
+    border-color: rgba(239, 68, 68, 0.28);
+    background: rgba(239, 68, 68, 0.08);
+  }
+  .wb-btn.pill.warn:hover {
+    background: rgba(239, 68, 68, 0.16);
+  }
+  .wb-hint {
+    font-size: 11px;
+    color: var(--wb-faint);
+  }
+
+  /* ===================== Stage Layouts ===================== */
+  .wb-stage {
+    padding: 22px 18px 42px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .single-layout {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 1060px;
+  }
+  .compare-layout {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 1360px;
+    justify-items: center;
+    align-items: start;
+  }
+  @media (max-width: 1180px) {
+    .compare-layout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 780px) {
+    .compare-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+  .compare-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+  .compare-head {
+    width: 344px;
+    max-width: 100%;
+    background: var(--wb-panel);
+    border: 1px solid var(--wb-border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .compare-head-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--wb-text);
+  }
+  .compare-head-sub {
+    font-size: 11px;
+    color: var(--wb-muted);
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .compare-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--wb-muted);
+    border: 1px solid var(--wb-border);
+  }
+  .compare-enter {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--wb-accent-soft);
+    color: #93C5FD;
+    border: 1px solid rgba(59, 130, 246, 0.30);
+    white-space: nowrap;
+  }
+  .compare-enter:hover {
+    background: rgba(59, 130, 246, 0.25);
+  }
+  .compare-scale-box {
+    width: 344px;
+    height: 742px;
+    position: relative;
+  }
+  .compare-scale-box > .phone-bezel {
+    transform: scale(0.84);
+    transform-origin: top left;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  /* ===================== Spec Inspector Panel (Single Mode) ===================== */
+  .spec-panel {
+    width: 420px;
+    max-width: 100%;
+    background: var(--wb-panel);
+    border: 1px solid var(--wb-border);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .spec-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .spec-kicker {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--wb-faint);
+  }
+  .spec-title {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--wb-text);
+  }
+  .spec-desc {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--wb-muted);
+    margin: 0;
+  }
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .swatch {
+    background: var(--wb-panel-2);
+    border: 1px solid var(--wb-border);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .swatch-chip {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    flex-shrink: 0;
+  }
+  .swatch-name { font-size: 10.5px; font-weight: 600; color: var(--wb-text); }
+  .swatch-hex { font-size: 10px; color: var(--wb-faint); font-family: var(--font-mono); }
+  .spec-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .spec-list li {
+    font-size: 12px;
+    color: var(--wb-muted);
+    line-height: 1.45;
+    padding: 8px 10px;
+    background: var(--wb-panel-2);
+    border: 1px solid var(--wb-border);
+    border-radius: 9px;
+  }
+  .spec-list strong { color: var(--wb-text); font-weight: 600; }
+  .spec-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .spec-divider {
+    height: 1px;
+    background: var(--wb-border);
+  }
+  .spec-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--wb-muted);
+  }
+  .spec-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #93C5FD;
+    background: rgba(59, 130, 246, 0.12);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  /* ===================== Phone Bezel ===================== */
+  .phone-bezel {
+    width: 410px;
+    height: 864px;
+    padding: 10px;
+    border-radius: 48px;
+    background: linear-gradient(160deg, #272B35 0%, #14171D 45%, #0F1116 100%);
+    box-shadow:
+      0 28px 65px rgba(0, 0, 0, 0.62),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+      inset 0 1px 1px rgba(255, 255, 255, 0.20);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .phone-screen {
+    width: 390px;
+    height: 844px;
+    border-radius: 38px;
+    overflow: hidden;
+    position: relative;
+    background: var(--canvas);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+    user-select: none;
+    transition: background-color 220ms ease, color 180ms ease;
+  }
+  .phone-punch {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #07080B;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.08);
+    z-index: 48;
+    pointer-events: none;
+  }
+
+  /* ===================== 3 Themes × 2 Modes (6 Complete Palettes) ===================== */
+  /* --- Theme A: Obsidian Slate (Linear / Apple / Vercel precision utility) --- */
+  .phone-screen[data-theme="slate"][data-mode="dark"] {
+    --canvas: #09090B;
+    --surface: #111114;
+    --elevated: #18181D;
+    --inset: #0E0E11;
+    --border: #25252B;
+    --border-strong: #34343D;
+    --top-sheen: rgba(255, 255, 255, 0.06);
+    --text: #F4F4F5;
+    --muted: #9898A6;
+    --faint: #636370;
+    --accent: #3B82F6;
+    --accent-soft: rgba(59, 130, 246, 0.14);
+    --on-accent: #FFFFFF;
+    --ok: #10B981;
+    --ok-soft: rgba(16, 185, 129, 0.14);
+    --warn: #F59E0B;
+    --warn-soft: rgba(245, 158, 11, 0.14);
+    --danger: #EF4444;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+    --r-card: 14px;
+    --r-hero: 16px;
+    --r-btn: 10px;
+    --r-sheet: 22px;
+    --r-dialog: 16px;
+    --scrim: rgba(0, 0, 0, 0.68);
+    --card-shadow: inset 0 1px 0 var(--top-sheen);
+    --elev-shadow: 0 18px 40px rgba(0, 0, 0, 0.56), inset 0 1px 0 var(--top-sheen);
+    --border-w: 1px;
+    --nav-pad-bottom: 18px;
+    --status-ink: #F4F4F5;
+    --backdrop-bg: none;
+    --nav-surface: #0D0D10;
+  }
+  .phone-screen[data-theme="slate"][data-mode="light"] {
+    --canvas: #F6F7F9;
+    --surface: #FFFFFF;
+    --elevated: #FFFFFF;
+    --inset: #F0F2F5;
+    --border: #E4E6EC;
+    --border-strong: #CDD1DC;
+    --top-sheen: rgba(255, 255, 255, 0.9);
+    --text: #111318;
+    --muted: #5C6270;
+    --faint: #8E95A5;
+    --accent: #2563EB;
+    --accent-soft: rgba(37, 99, 235, 0.10);
+    --on-accent: #FFFFFF;
+    --ok: #059669;
+    --ok-soft: rgba(5, 150, 105, 0.10);
+    --warn: #D97706;
+    --warn-soft: rgba(217, 119, 6, 0.10);
+    --danger: #DC2626;
+    --danger-soft: rgba(220, 38, 38, 0.10);
+    --r-card: 14px;
+    --r-hero: 16px;
+    --r-btn: 10px;
+    --r-sheet: 22px;
+    --r-dialog: 16px;
+    --scrim: rgba(15, 23, 42, 0.36);
+    --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 var(--top-sheen);
+    --elev-shadow: 0 18px 40px rgba(15, 23, 42, 0.16), inset 0 1px 0 var(--top-sheen);
+    --border-w: 1px;
+    --nav-pad-bottom: 18px;
+    --status-ink: #111318;
+    --backdrop-bg: none;
+    --nav-surface: rgba(255, 255, 255, 0.95);
+  }
+
+  /* --- Theme B: Prism Frost (Optical neutral Fluent 2.0 glass) --- */
+  .phone-screen[data-theme="frost"][data-mode="dark"] {
+    --canvas: #070D19;
+    --surface: rgba(18, 29, 50, 0.74);
+    --elevated: rgba(22, 36, 62, 0.90);
+    --inset: rgba(8, 15, 29, 0.58);
+    --border: rgba(148, 197, 255, 0.17);
+    --border-strong: rgba(148, 197, 255, 0.32);
+    --top-sheen: rgba(255, 255, 255, 0.22);
+    --text: #F0F6FF;
+    --muted: #93ACC8;
+    --faint: #647C99;
+    --accent: #38BDF8;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --on-accent: #041322;
+    --ok: #34D399;
+    --ok-soft: rgba(52, 211, 153, 0.16);
+    --warn: #FBBF24;
+    --warn-soft: rgba(251, 191, 36, 0.16);
+    --danger: #FB7185;
+    --danger-soft: rgba(251, 113, 133, 0.16);
+    --r-card: 22px;
+    --r-hero: 24px;
+    --r-btn: 14px;
+    --r-sheet: 28px;
+    --r-dialog: 26px;
+    --scrim: rgba(3, 8, 18, 0.66);
+    --card-shadow: inset 0 1px 0 var(--top-sheen), 0 8px 26px rgba(2, 6, 16, 0.28);
+    --elev-shadow: 0 24px 52px rgba(0, 0, 0, 0.55), inset 0 1px 0 var(--top-sheen);
+    --border-w: 1px;
+    --nav-pad-bottom: 96px;
+    --status-ink: #F0F6FF;
+    --backdrop-bg:
+      radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.22), transparent 52%),
+      radial-gradient(circle at 92% 18%, rgba(99, 102, 241, 0.20), transparent 50%),
+      radial-gradient(circle at 14% 86%, rgba(16, 185, 129, 0.14), transparent 54%);
+    --nav-surface: rgba(16, 28, 49, 0.80);
+  }
+  .phone-screen[data-theme="frost"][data-mode="light"] {
+    --canvas: #EAF1FA;
+    --surface: rgba(255, 255, 255, 0.80);
+    --elevated: rgba(255, 255, 255, 0.94);
+    --inset: rgba(226, 236, 249, 0.68);
+    --border: rgba(15, 40, 80, 0.10);
+    --border-strong: rgba(2, 132, 199, 0.30);
+    --top-sheen: rgba(255, 255, 255, 0.95);
+    --text: #0C1A2E;
+    --muted: #4C6380;
+    --faint: #7B92AE;
+    --accent: #0284C7;
+    --accent-soft: rgba(2, 132, 199, 0.12);
+    --on-accent: #FFFFFF;
+    --ok: #059669;
+    --ok-soft: rgba(5, 150, 105, 0.12);
+    --warn: #D97706;
+    --warn-soft: rgba(217, 119, 6, 0.12);
+    --danger: #E11D48;
+    --danger-soft: rgba(225, 29, 72, 0.12);
+    --r-card: 22px;
+    --r-hero: 24px;
+    --r-btn: 14px;
+    --r-sheet: 28px;
+    --r-dialog: 26px;
+    --scrim: rgba(12, 26, 46, 0.34);
+    --card-shadow: inset 0 1px 0 var(--top-sheen), 0 8px 24px rgba(15, 40, 80, 0.08);
+    --elev-shadow: 0 24px 52px rgba(15, 40, 80, 0.18), inset 0 1px 0 var(--top-sheen);
+    --border-w: 1px;
+    --nav-pad-bottom: 96px;
+    --status-ink: #0C1A2E;
+    --backdrop-bg:
+      radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.18), transparent 52%),
+      radial-gradient(circle at 90% 16%, rgba(129, 140, 248, 0.14), transparent 50%),
+      radial-gradient(circle at 86% 88%, rgba(52, 211, 153, 0.12), transparent 54%);
+    --nav-surface: rgba(255, 255, 255, 0.84);
+  }
+
+  /* --- Theme C: Pocket Cartridge (Tactile handheld hardware) --- */
+  .phone-screen[data-theme="pocket"][data-mode="light"] {
+    --canvas: #F4EFE4;
+    --surface: #FFFDF8;
+    --elevated: #FFFDF8;
+    --inset: #EAE2D1;
+    --border: #D4C8B4;
+    --border-strong: #B8A98E;
+    --top-sheen: rgba(255, 255, 255, 0.85);
+    --lip: #D4C8B4;
+    --lip-accent: #B83226;
+    --lip-ok: #14704B;
+    --text: #221E1A;
+    --muted: #6C6358;
+    --faint: #9B9082;
+    --accent: #E84C3D;
+    --accent-soft: rgba(232, 76, 61, 0.13);
+    --on-accent: #FFFFFF;
+    --ok: #1F9D6B;
+    --ok-soft: rgba(31, 157, 107, 0.14);
+    --warn: #D98A14;
+    --warn-soft: rgba(217, 138, 20, 0.16);
+    --danger: #D93829;
+    --danger-soft: rgba(217, 56, 41, 0.14);
+    --r-card: 18px;
+    --r-hero: 20px;
+    --r-btn: 12px;
+    --r-sheet: 24px;
+    --r-dialog: 20px;
+    --scrim: rgba(34, 30, 26, 0.45);
+    --card-shadow: 0 3px 0 var(--lip);
+    --elev-shadow: 0 6px 0 var(--lip), 0 22px 46px rgba(34, 30, 26, 0.24);
+    --border-w: 1.5px;
+    --nav-pad-bottom: 20px;
+    --status-ink: #221E1A;
+    --backdrop-bg: radial-gradient(rgba(184, 169, 142, 0.22) 1px, transparent 1px);
+    --nav-surface: #EAE2D1;
+  }
+  .phone-screen[data-theme="pocket"][data-mode="dark"] {
+    --canvas: #17191F;
+    --surface: #22262F;
+    --elevated: #282D38;
+    --inset: #13151B;
+    --border: #383E4D;
+    --border-strong: #50586B;
+    --top-sheen: rgba(255, 255, 255, 0.08);
+    --lip: #0C0E12;
+    --lip-accent: #B83226;
+    --lip-ok: #126E4A;
+    --text: #F5F1E8;
+    --muted: #A4AAB8;
+    --faint: #6F7687;
+    --accent: #FF5B4D;
+    --accent-soft: rgba(255, 91, 77, 0.16);
+    --on-accent: #FFFFFF;
+    --ok: #2CD18E;
+    --ok-soft: rgba(44, 209, 142, 0.16);
+    --warn: #F5B43B;
+    --warn-soft: rgba(245, 180, 59, 0.16);
+    --danger: #FF5B4D;
+    --danger-soft: rgba(255, 91, 77, 0.16);
+    --r-card: 18px;
+    --r-hero: 20px;
+    --r-btn: 12px;
+    --r-sheet: 24px;
+    --r-dialog: 20px;
+    --scrim: rgba(0, 0, 0, 0.68);
+    --card-shadow: 0 3px 0 var(--lip);
+    --elev-shadow: 0 6px 0 var(--lip), 0 24px 52px rgba(0, 0, 0, 0.56);
+    --border-w: 1.5px;
+    --nav-pad-bottom: 20px;
+    --status-ink: #F5F1E8;
+    --backdrop-bg: radial-gradient(rgba(80, 88, 107, 0.22) 1px, transparent 1px);
+    --nav-surface: #13151B;
+  }
+
+  /* Canvas Backdrop Layer (Compose Canvas 1:1 equivalent) */
+  .canvas-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: var(--backdrop-bg);
+  }
+  .phone-screen[data-theme="pocket"] .canvas-backdrop {
+    background-size: 14px 14px;
+    opacity: 0.55;
+  }
+  .phone-screen[data-theme="frost"] .canvas-backdrop {
+    opacity: 1;
+  }
+
+  /* ===================== Android Status Bar & Gesture Pill ===================== */
+  .status-bar {
+    position: relative;
+    z-index: 20;
+    height: 36px;
+    padding: 8px 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--status-ink);
+    flex-shrink: 0;
+  }
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .vpn-chip {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    padding: 2.5px 4.5px;
+    border-radius: 4px;
+    border: 1.4px solid currentColor;
+    color: var(--ok);
+    background: var(--ok-soft);
+  }
+  .gesture-pill {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 112px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--text);
+    opacity: 0.24;
+    z-index: 46;
+    pointer-events: none;
+  }
+
+  /* ===================== App Content Frame ===================== */
+  .app-root {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .tab-stack {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+  }
+  .tab-pane {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 8px 16px var(--nav-pad-bottom);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: opacity 150ms ease;
+    scrollbar-width: none;
+  }
+  .tab-pane::-webkit-scrollbar { display: none; }
+  .tab-pane.active {
+    z-index: 2;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .tab-pane.inactive {
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ===================== Reusable App Primitives ===================== */
+  .screen-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 2px 2px;
+    gap: 10px;
+  }
+  .screen-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin: 0;
+    color: var(--text);
+  }
+  .screen-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .head-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--card-shadow);
+    padding: 14px;
+    position: relative;
+  }
+  .phone-screen[data-theme="frost"] .card,
+  .phone-screen[data-theme="frost"] .hero-card,
+  .phone-screen[data-theme="frost"] .idle-bar,
+  .phone-screen[data-theme="frost"] .icon-btn,
+  .phone-screen[data-theme="frost"] .bottom-nav {
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .card-body {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: var(--r-btn);
+    font-size: 13px;
+    font-weight: 600;
+    border: var(--border-w) solid var(--border);
+    background: var(--elevated);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 var(--top-sheen);
+    transition: transform 90ms ease, box-shadow 90ms ease, background 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) {
+    border-color: var(--border-strong);
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    height: 31px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    border-radius: calc(var(--r-btn) - 2px);
+  }
+  .btn-fill { width: 100%; }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: transparent;
+  }
+  .btn-ok {
+    background: var(--ok);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+  .phone-screen[data-theme="frost"][data-mode="dark"] .btn-ok { color: #04130D; }
+  .btn-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: rgba(239, 68, 68, 0.25);
+  }
+  .btn-ghost {
+    background: var(--inset);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  /* Pocket tactile physical press */
+  .phone-screen[data-theme="pocket"] .btn {
+    box-shadow: 0 3px 0 var(--lip);
+  }
+  .phone-screen[data-theme="pocket"] .btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--lip);
+  }
+  .phone-screen[data-theme="pocket"] .btn-primary {
+    border-color: var(--lip-accent);
+    box-shadow: 0 3px 0 var(--lip-accent);
+  }
+  .phone-screen[data-theme="pocket"] .btn-primary:active:not(:disabled) {
+    box-shadow: 0 1px 0 var(--lip-accent);
+  }
+  .phone-screen[data-theme="pocket"] .btn-ok {
+    border-color: var(--lip-ok);
+    box-shadow: 0 3px 0 var(--lip-ok);
+  }
+  .phone-screen[data-theme="pocket"] .btn-ok:active:not(:disabled) {
+    box-shadow: 0 1px 0 var(--lip-ok);
+  }
+  .phone-screen[data-theme="pocket"] .btn-danger {
+    border-color: var(--danger);
+    box-shadow: 0 2px 0 var(--lip-accent);
+  }
+  .phone-screen[data-theme="pocket"] .btn-danger:active:not(:disabled) {
+    box-shadow: 0 1px 0 var(--lip-accent);
+  }
+
+  /* Icon buttons */
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-btn);
+    background: var(--surface);
+    border: var(--border-w) solid var(--border);
+    box-shadow: var(--card-shadow);
+    color: var(--text);
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: transform 90ms ease, box-shadow 90ms ease, border-color 140ms ease, background 140ms ease;
+  }
+  .icon-btn:hover:not(:disabled) { border-color: var(--border-strong); }
+  .icon-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .icon-btn.sm { width: 32px; height: 32px; border-radius: calc(var(--r-btn) - 2px); }
+  .icon-btn.xs { width: 24px; height: 24px; border-radius: 7px; box-shadow: none; }
+  .icon-btn.accent {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: transparent;
+  }
+  .icon-btn.ok {
+    background: var(--ok);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+  .phone-screen[data-theme="frost"][data-mode="dark"] .icon-btn.ok { color: #04130D; }
+  .icon-btn.ok-soft {
+    background: var(--ok-soft);
+    color: var(--ok);
+    border-color: rgba(16, 185, 129, 0.25);
+    box-shadow: none;
+  }
+  .icon-btn.danger-soft {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: rgba(239, 68, 68, 0.24);
+    box-shadow: none;
+  }
+  .phone-screen[data-theme="pocket"] .icon-btn:not(.xs):not(.ok-soft) {
+    box-shadow: 0 2.5px 0 var(--lip);
+  }
+  .phone-screen[data-theme="pocket"] .icon-btn:not(.xs):active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--lip);
+  }
+  .phone-screen[data-theme="pocket"] .icon-btn.accent {
+    border-color: var(--lip-accent);
+    box-shadow: 0 2.5px 0 var(--lip-accent);
+  }
+  .phone-screen[data-theme="pocket"] .icon-btn.ok {
+    border-color: var(--lip-ok);
+    box-shadow: 0 2.5px 0 var(--lip-ok);
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 21px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 600;
+    background: var(--inset);
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge-dot {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.danger { background: var(--danger-soft); color: var(--danger); }
+  .badge.accent { background: var(--accent-soft); color: var(--accent); }
+  .phone-screen[data-theme="pocket"] .badge {
+    border: 1.2px solid currentColor;
+  }
+  .phone-screen[data-theme="pocket"] .badge.ok .badge-dot {
+    box-shadow: 0 0 0 2.5px rgba(31, 157, 107, 0.28);
+  }
+
+  /* Inputs */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    padding-left: 2px;
+  }
+  .input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: var(--r-btn);
+    background: var(--inset);
+    border: var(--border-w) solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+  .input::placeholder { color: var(--faint); }
+  .input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .phone-screen[data-theme="pocket"] .input {
+    box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.06);
+  }
+
+  /* Segmented Control */
+  .segmented {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    background: var(--inset);
+    border: var(--border-w) solid var(--border);
+    border-radius: calc(var(--r-btn) + 2px);
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg-btn {
+    height: 32px;
+    border-radius: calc(var(--r-btn) - 1px);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    white-space: nowrap;
+  }
+  .seg-btn.active {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .phone-screen[data-theme="slate"] .seg-btn.active {
+    background: var(--elevated);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 var(--top-sheen), 0 0 0 1px var(--border-strong);
+  }
+  .phone-screen[data-theme="pocket"] .seg-btn.active {
+    box-shadow: 0 2px 0 var(--lip-accent);
+  }
+
+  /* ===================== Active Room Hero Card (Theme-Differentiated) ===================== */
+  .hero-card {
+    background: var(--surface);
+    border: var(--border-w) solid var(--border-strong);
+    border-radius: var(--r-hero);
+    box-shadow: var(--card-shadow);
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  /* Slate signature: 3px vertical left status rail */
+  .phone-screen[data-theme="slate"] .hero-card {
+    padding-left: 17px;
+  }
+  .phone-screen[data-theme="slate"] .hero-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: var(--hero-tone, var(--ok));
+  }
+  /* Frost signature: iridescent prism glow + specular top-right highlight */
+  .phone-screen[data-theme="frost"] .hero-card {
+    border-color: rgba(56, 189, 248, 0.36);
+    background:
+      radial-gradient(circle at 96% 6%, rgba(56, 189, 248, 0.18), transparent 52%),
+      radial-gradient(circle at 4% 96%, rgba(52, 211, 153, 0.14), transparent 48%),
+      var(--surface);
+    box-shadow:
+      inset 0 1px 0 var(--top-sheen),
+      0 10px 30px rgba(6, 182, 212, 0.14);
+  }
+  .phone-screen[data-theme="frost"][data-mode="light"] .hero-card {
+    border-color: rgba(2, 132, 199, 0.28);
+  }
+  /* Pocket signature: cartridge header stripe + hardware LED + recessed LCD tray */
+  .phone-screen[data-theme="pocket"] .hero-card {
+    padding: 0 0 12px;
+    box-shadow: 0 4px 0 var(--lip);
+    border-color: var(--border-strong);
+  }
+  .hero-stripe {
+    display: none;
+  }
+  .phone-screen[data-theme="pocket"] .hero-stripe {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 14px;
+    background: var(--ok);
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1.5px solid var(--border-strong);
+  }
+  .phone-screen[data-theme="pocket"] .hero-stripe.connecting { background: var(--warn); color: #221E1A; }
+  .phone-screen[data-theme="pocket"] .hero-stripe.failed { background: var(--danger); }
+  .phone-screen[data-theme="pocket"] .hero-body { padding: 12px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+  .hero-body { display: flex; flex-direction: column; gap: 10px; }
+  .hero-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.30);
+    display: inline-block;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hero-room-name {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hero-ip-tray {
+    background: var(--inset);
+    border: var(--border-w) solid var(--border);
+    border-radius: calc(var(--r-btn) + 1px);
+    padding: 9px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .phone-screen[data-theme="pocket"] .hero-ip-tray {
+    box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.08);
+    border-color: var(--border-strong);
+  }
+  .hero-ip-label {
+    font-size: 10.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .hero-ip-val {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 7px;
+  }
+
+  /* Compact Idle Bar */
+  .idle-bar {
+    background: var(--surface);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--card-shadow);
+    padding: 10px 13px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .idle-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--faint);
+    flex-shrink: 0;
+  }
+
+  /* Notice Banner */
+  .notice-card {
+    background: var(--surface);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--card-shadow);
+    padding: 11px 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .notice-card.warn { border-color: rgba(245, 158, 11, 0.36); background: var(--warn-soft); }
+  .notice-card.info { border-color: rgba(59, 130, 246, 0.30); background: var(--accent-soft); }
+  .notice-card.ok { border-color: rgba(16, 185, 129, 0.32); background: var(--ok-soft); }
+  .notice-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .notice-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+
+  /* Room Lobby Card */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--faint);
+    letter-spacing: 0.04em;
+    padding: 2px 3px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .room-card {
+    background: var(--surface);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--card-shadow);
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    transition: border-color 140ms ease, transform 90ms ease;
+  }
+  .room-card.clickable { cursor: pointer; }
+  .room-card.clickable:hover { border-color: var(--border-strong); }
+  .room-card.is-active {
+    border-color: var(--ok);
+  }
+  .phone-screen[data-theme="pocket"] .room-card.is-active {
+    box-shadow: 0 3px 0 var(--lip-ok);
+  }
+  .room-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .room-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+  .room-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .room-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .code-chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--inset);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5px 6px;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .phone-screen[data-theme="pocket"] .code-chip {
+    border-style: dashed;
+    border-color: var(--border-strong);
+  }
+  .room-param-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 7px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .room-param-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Games Tab */
+  .game-card {
+    background: var(--surface);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--card-shadow);
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: border-color 140ms ease;
+  }
+  .game-card.uninstalled {
+    opacity: 0.62;
+    cursor: pointer;
+  }
+  .game-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .game-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .game-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .game-pkg {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+
+  /* Settings Tab */
+  .account-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1.5px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 99px;
+    background: var(--inset);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accent);
+    transition: width 160ms linear;
+  }
+  .update-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  /* Auth Screen */
+  .auth-pane {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 18px 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scrollbar-width: none;
+  }
+  .auth-pane::-webkit-scrollbar { display: none; }
+  .auth-brand {
+    padding: 14px 2px 4px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: var(--card-shadow);
+  }
+  .phone-screen[data-theme="pocket"] .brand-mark {
+    border: 1.5px solid var(--lip-accent);
+    box-shadow: 0 3px 0 var(--lip-accent);
+  }
+  .phone-screen[data-theme="slate"] .brand-mark {
+    background: var(--elevated);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+  .phone-screen[data-theme="frost"] .brand-mark {
+    background: linear-gradient(135deg, #38BDF8, #6366F1);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.30);
+  }
+  .auth-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+  .auth-tagline {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .auth-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .code-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: end;
+  }
+
+  /* ===================== 3 Distinct Bottom Nav Architectures ===================== */
+  .bottom-nav {
+    position: relative;
+    z-index: 16;
+    flex-shrink: 0;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    position: relative;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    transition: color 140ms ease, background 140ms ease, transform 90ms ease, box-shadow 90ms ease;
+  }
+  .nav-item.active { color: var(--text); }
+
+  /* A: Slate — Flush hairline bottom bar with 2px active top pill */
+  .phone-screen[data-theme="slate"] .bottom-nav {
+    background: var(--nav-surface);
+    border-top: 1px solid var(--border);
+    padding: 0 10px 18px;
+    height: 70px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .phone-screen[data-theme="slate"] .nav-item {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+    padding-top: 8px;
+  }
+  .phone-screen[data-theme="slate"] .nav-item::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    transform: translateX(-50%) scaleX(0);
+    width: 30px;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+    background: var(--accent);
+    transition: transform 160ms ease;
+  }
+  .phone-screen[data-theme="slate"] .nav-item.active {
+    color: var(--text);
+  }
+  .phone-screen[data-theme="slate"] .nav-item.active::before {
+    transform: translateX(-50%) scaleX(1);
+  }
+  .phone-screen[data-theme="slate"] .nav-item.active svg {
+    color: var(--accent);
+  }
+
+  /* B: Frost — Floating frosted capsule island */
+  .phone-screen[data-theme="frost"] .bottom-nav {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 20px;
+    height: 58px;
+    border-radius: 999px;
+    background: var(--nav-surface);
+    border: 1px solid var(--border-strong);
+    box-shadow:
+      0 14px 34px rgba(2, 8, 22, 0.34),
+      inset 0 1px 0 var(--top-sheen);
+    padding: 5px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .phone-screen[data-theme="frost"][data-mode="light"] .bottom-nav {
+    box-shadow:
+      0 12px 30px rgba(15, 40, 80, 0.16),
+      inset 0 1px 0 var(--top-sheen);
+  }
+  .phone-screen[data-theme="frost"] .nav-item {
+    border-radius: 999px;
+    font-size: 12.5px;
+  }
+  .phone-screen[data-theme="frost"] .nav-item.active {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  }
+
+  /* C: Pocket — Handheld mechanical keycap dock */
+  .phone-screen[data-theme="pocket"] .bottom-nav {
+    background: var(--nav-surface);
+    border-top: 2px solid var(--border-strong);
+    padding: 9px 12px 22px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+  .phone-screen[data-theme="pocket"] .nav-item {
+    height: 44px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    box-shadow: 0 3px 0 var(--lip);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .phone-screen[data-theme="pocket"] .nav-item:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--lip);
+  }
+  .phone-screen[data-theme="pocket"] .nav-item.active {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--lip-accent);
+    box-shadow: 0 3px 0 var(--lip-accent);
+  }
+  .phone-screen[data-theme="pocket"] .nav-item.active::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 7px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.90);
+  }
+
+  /* ===================== Overlays: Bottom Sheet & Center Dialog ===================== */
+  .overlay-root {
+    position: absolute;
+    inset: 0;
+    z-index: 36;
+    display: flex;
+    background: var(--scrim);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    animation: fadeIn 150ms ease;
+  }
+  .overlay-root.sheet-mode {
+    align-items: flex-end;
+    justify-content: stretch;
+  }
+  .overlay-root.dialog-mode {
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(28px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .sheet-panel {
+    width: 100%;
+    max-height: 82%;
+    overflow-y: auto;
+    background: var(--elevated);
+    border: var(--border-w) solid var(--border-strong);
+    border-bottom: none;
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    box-shadow: var(--elev-shadow);
+    padding: 8px 18px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: slideUp 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    scrollbar-width: none;
+  }
+  .sheet-panel::-webkit-scrollbar { display: none; }
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border-strong);
+    align-self: center;
+    margin-bottom: 2px;
+    flex-shrink: 0;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sheet-title {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .sheet-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .dialog-panel {
+    width: 100%;
+    max-width: 340px;
+    background: var(--elevated);
+    border: var(--border-w) solid var(--border-strong);
+    border-radius: var(--r-dialog);
+    box-shadow: var(--elev-shadow);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    animation: popIn 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dialog-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .dialog-body {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .copy-row {
+    background: var(--inset);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--r-btn);
+    padding: 9px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .copy-row-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .copy-row-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sens-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+  .copy-row-val {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text);
+    word-break: break-all;
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+  .link-box {
+    background: var(--inset);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--r-btn);
+    padding: 11px 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    word-break: break-all;
+    line-height: 1.5;
+  }
+  .sub-panel {
+    background: var(--surface);
+    border: var(--border-w) solid var(--border);
+    border-radius: calc(var(--r-card) - 2px);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .member-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .member-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .mini-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 11px;
+    background: var(--inset);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--r-btn);
+    font-size: 12.5px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .check-box {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.6px solid var(--border-strong);
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: var(--on-accent);
+  }
+  .check-box.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* ===================== In-Phone Toast ===================== */
+  .phone-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 92px;
+    transform: translateX(-50%) translateY(8px);
+    max-width: calc(100% - 36px);
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: rgba(15, 18, 24, 0.94);
+    color: #F4F6FA;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    z-index: 44;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 160ms ease, transform 160ms ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .phone-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .phone-screen[data-theme="pocket"][data-mode="light"] .phone-toast {
+    background: #221E1A;
+    border-color: #3E3730;
+  }
+
+  /* Refresh Spin */
+  @keyframes spin360 { to { transform: rotate(360deg); } }
+  .spin { animation: spin360 650ms ease; }
+</style>
+</head>
+<body>
+  <header class="wb-header" id="wbHeader"></header>
+  <main class="wb-stage" id="wbStage"></main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==================== Inline SVG Icons (matching MaserIcons.kt) ==================== */
+  const ICONS = {
+    add: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    keyJoin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M5 12h9M10.5 8.5 14 12l-3.5 3.5"/></svg>',
+    refresh: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.8"/><path d="M19 3.5v3.7h-3.8"/></svg>',
+    copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="10" height="11" rx="1.5"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>',
+    join: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l11 7-11 7V5z"/></svg>',
+    connected: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5L19 7"/></svg>',
+    leave: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M10 12h10M16.5 8.5L20 12l-3.5 3.5"/></svg>',
+    stop: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+    lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>',
+    roomTab: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>',
+    gameTab: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11A3.5 3.5 0 0 1 21 11.5V14a3 3 0 0 1-5 2.5L14 15h-4l-2 1.5A3 3 0 0 1 3 14v-2.5A3.5 3.5 0 0 1 6.5 8Z"/><path d="M8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 12.8h.01"/></svg>',
+    settingsTab: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>',
+    kick: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="3.5"/><path d="M3.5 19a6.5 5 0 0 1 12 0M16.5 9.5L21 14M21 9.5L16.5 14"/></svg>',
+    close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    chevron: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+    shield: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3.5v5.5c0 4.8-3.4 8.2-8 9.5-4.6-1.3-8-4.7-8-9.5V6.5L12 3z"/></svg>',
+    spark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 6.2L21 12l-6.6 2.8L12 21l-2.4-6.2L3 12l6.6-2.8L12 3z"/></svg>',
+    wifi: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/></svg>',
+    battery: '<svg width="20" height="11" viewBox="0 0 24 12" fill="none"><rect x="1" y="1" width="19" height="10" rx="2.5" stroke="currentColor" stroke-width="1.6" opacity="0.8"/><rect x="3" y="3" width="15" height="6" rx="1.2" fill="currentColor"/><path d="M22 4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/></svg>',
+    maserMark: '<svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M6 23V9.5a1.5 1.5 0 0 1 2.4-1.2L16 14.5l7.6-6.2A1.5 1.5 0 0 1 26 9.5V23" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="23" r="2.6" fill="currentColor"/><circle cx="26" cy="23" r="2.6" fill="currentColor"/><circle cx="16" cy="14.5" r="2.5" fill="currentColor" opacity="0.9"/></svg>',
+    maserMini: '<svg width="16" height="16" viewBox="0 0 32 32" fill="none"><path d="M6 23V9.5a1.5 1.5 0 0 1 2.4-1.2L16 14.5l7.6-6.2A1.5 1.5 0 0 1 26 9.5V23" stroke="#60A5FA" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="23" r="2.6" fill="#60A5FA"/><circle cx="26" cy="23" r="2.6" fill="#34D399"/></svg>',
+    terraria: '<svg width="46" height="46" viewBox="0 0 46 46" fill="none"><rect width="46" height="46" rx="12" fill="#1E3A2F"/><rect x="10" y="26" width="26" height="12" rx="2" fill="#7A4E2D"/><rect x="10" y="23" width="26" height="6" rx="1.5" fill="#46A758"/><path d="M23 9l6 9h-3.5l4.5 6H16l4.5-6H17l6-9z" fill="#2DD47C"/><circle cx="23" cy="12" r="1.4" fill="#FDE68A"/></svg>',
+    stardew: '<svg width="46" height="46" viewBox="0 0 46 46" fill="none"><rect width="46" height="46" rx="12" fill="#2C4A7A"/><path d="M0 30h46v16H0z" fill="#4F8A43"/><circle cx="23" cy="22" r="10" fill="#F59E0B"/><path d="M23 11l2.8 5.6L32 17.6l-4.5 4.2 1.1 6-5.6-3-5.6 3 1.1-6L14 17.6l6.2-1L23 11z" fill="#FEF08A"/></svg>',
+    defaultApp: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6" opacity="0.7"/></svg>'
+  };
+
+  /* ==================== Theme Metadata & Specs ==================== */
+  const THEMES = {
+    slate: {
+      id: 'slate',
+      short: 'A · 极简工具',
+      name: 'Obsidian Slate',
+      label: '现代极简工具风',
+      defaultMode: 'dark',
+      thesis: 'Linear / Apple / Vercel 精密工具气质。取消环境光晕与多余装饰，依靠 1px 清晰边框、顶缘微光与严格等宽数字构建高信噪比网络控制台。',
+      navType: '贴底通栏细线栏 + 顶部 2px 指示条',
+      heroType: '左侧 3px 语义状态条 + 内嵌等宽 IP 栏',
+      compose: [
+        '<strong>Surface + BorderStroke</strong>：1.dp 描边 + <code>drawBehind</code> 顶部 1px <code>topSheen</code>，零 Blur 开销。',
+        '<strong>Hero 左侧状态条</strong>：<code>Box(Modifier.width(3.dp))</code> 绑定 <code>ok / warn / danger</code> 语义色。',
+        '<strong>底栏切换</strong>：贴底通栏 <code>NavigationBar</code> 高度可控，列表底部只需 18.dp 留白。',
+        '<strong>排版基准</strong>：房间码、内网 IP 与人数统一 <code>FontFamily.Monospace</code> + <code>tnum</code>。'
+      ],
+      swatches: {
+        dark: [
+          ['Canvas', '#09090B'], ['Surface', '#111114'], ['Border', '#25252B'],
+          ['Accent', '#3B82F6'], ['Online', '#10B981'], ['Danger', '#EF4444']
+        ],
+        light: [
+          ['Canvas', '#F6F7F9'], ['Surface', '#FFFFFF'], ['Border', '#E4E6EC'],
+          ['Accent', '#2563EB'], ['Online', '#059669'], ['Danger', '#DC2626']
+        ]
+      }
+    },
+    frost: {
+      id: 'frost',
+      short: 'B · 棱镜霜玻',
+      name: 'Prism Frost',
+      label: '纯净棱镜霜玻风',
+      defaultMode: 'dark',
+      thesis: '去圣诞化的现代中性 Fluent 2.0 玻璃质感。冷调青/靛/翠径向光晕仅绘制在最底层背景，卡片以半透明霜玻 + 1px 高光棱镜边呈现悬浮通透感。',
+      navType: '悬浮磨砂胶囊岛（底部留白 96dp 防遮挡）',
+      heroType: '棱镜冷光描边 + 右上角径向高光',
+      compose: [
+        '<strong>底层光晕</strong>：单个 <code>Canvas</code> 绘制 3 个径向渐变，避免 Android 10/11 实时模糊卡顿。',
+        '<strong>高光棱镜边</strong>：1.dp 半透蓝白描边 + 顶部 <code>topSheen</code> 渐变高光，无需嵌套阴影。',
+        '<strong>悬浮胶囊底栏</strong>：<code>Modifier.padding(horizontal=14.dp, bottom=20.dp)</code> + <code>CircleShape</code>。',
+        '<strong>渐进模糊</strong>：API 31+ 可选单层轻量 Blur，低版本自动退化为高质感半透纯色。'
+      ],
+      swatches: {
+        dark: [
+          ['Canvas', '#070D19'], ['Surface', '#121D32'], ['Rim', '#94C5FF'],
+          ['Accent', '#38BDF8'], ['Online', '#34D399'], ['Danger', '#FB7185']
+        ],
+        light: [
+          ['Canvas', '#EAF1FA'], ['Surface', '#FFFFFF'], ['Rim', '#0F2850'],
+          ['Accent', '#0284C7'], ['Online', '#059669'], ['Danger', '#E11D48']
+        ]
+      }
+    },
+    pocket: {
+      id: 'pocket',
+      short: 'C · 暖感掌机',
+      name: 'Pocket Cartridge',
+      label: '暖感掌机轻拟物风',
+      defaultMode: 'light',
+      thesis: 'Nintendo Switch / Playdate 掌机硬件美学。暖米纸或石墨机壳配 1.5px 实体描边与底部硬投影厚度层，按压真实下陷位移，房间卡片像插拔式联机卡带。',
+      navType: '实体机械键帽底座 + 右上角微型 LED 灯',
+      heroType: '卡带彩色顶条 + 硬件 LED + 凹陷 LCD IP 框',
+      compose: [
+        '<strong>实体厚度边</strong>：底层偏移色块或 <code>Modifier.drawBehind</code> 绘制 3.dp 硬投影，极低 GPU 损耗。',
+        '<strong>真实按压反馈</strong>：<code>interactionSource.collectIsPressedAsState()</code> + <code>animateDpAsState(2.dp)</code>。',
+        '<strong>LED 状态点</strong>：<code>Canvas</code> 绘制圆点与外圈微光环，联机态辨识度极强。',
+        '<strong>暖色耐看</strong>：默认暖米纸浅色适合白天大厅使用，深色石墨模式夜间护眼不刺眼。'
+      ],
+      swatches: {
+        light: [
+          ['Canvas', '#F4EFE4'], ['Surface', '#FFFDF8'], ['Lip', '#D4C8B4'],
+          ['Accent', '#E84C3D'], ['Online', '#1F9D6B'], ['Warn', '#D98A14']
+        ],
+        dark: [
+          ['Canvas', '#17191F'], ['Surface', '#22262F'], ['Lip', '#0C0E12'],
+          ['Accent', '#FF5B4D'], ['Online', '#2CD18E'], ['Warn', '#F5B43B']
+        ]
+      }
+    }
+  };
+
+  /* ==================== Seed Demo Data (100% Synthetic) ==================== */
+  function createInitialRooms() {
+    return [
+      {
+        code: 'ROOM88',
+        name: '泰拉瑞亚大师开荒',
+        owner: '我',
+        ownerId: 'me',
+        max: 8,
+        hasPwd: true,
+        isMember: true,
+        ip: '10.64.0.12',
+        members: [
+          { id: 'me', name: '我', isOwner: true },
+          { id: 'm2', name: '阿杰', isOwner: false },
+          { id: 'm3', name: '林小鹿', isOwner: false }
+        ],
+        bans: [
+          { id: 'b1', name: '路人甲' }
+        ]
+      },
+      {
+        code: 'SV2026',
+        name: '星露谷周末农场',
+        owner: '周周',
+        ownerId: 'u2',
+        max: 4,
+        hasPwd: false,
+        isMember: false,
+        ip: '10.64.0.19',
+        members: [
+          { id: 'u2', name: '周周', isOwner: true },
+          { id: 'u3', name: '喵呜', isOwner: false }
+        ],
+        bans: []
+      },
+      {
+        code: 'MC7741',
+        name: 'MC 机械动力生存服',
+        owner: 'Kestrel',
+        ownerId: 'u4',
+        max: 16,
+        hasPwd: true,
+        isMember: false,
+        ip: '10.64.0.27',
+        members: [
+          { id: 'u4', name: 'Kestrel', isOwner: true },
+          { id: 'u5', name: '老陈', isOwner: false },
+          { id: 'u6', name: '苏白', isOwner: false },
+          { id: 'u7', name: 'Yuki', isOwner: false }
+        ],
+        bans: []
+      },
+      {
+        code: 'PUB309',
+        name: '联机测试公开房',
+        owner: '木木',
+        ownerId: 'u8',
+        max: 16,
+        hasPwd: false,
+        isMember: false,
+        ip: '10.64.0.35',
+        members: [
+          { id: 'u8', name: '木木', isOwner: true }
+        ],
+        bans: []
+      }
+    ];
+  }
+
+  const GAMES = [
+    { pkg: 'com.and.games505.TerrariaPaid', label: 'Terraria', installed: true, icon: 'terraria' },
+    { pkg: 'com.chucklefish.stardewvalley', label: 'Stardew Valley', installed: true, icon: 'stardew' },
+    { pkg: 'com.mojang.minecraftpe', label: 'Minecraft', installed: false, icon: 'defaultApp' },
+    { pkg: 'com.ChillyRoom.DungeonShooter', label: '元气骑士', installed: false, icon: 'defaultApp' }
+  ];
+
+  /* ==================== Shared Synchronized State ==================== */
+  const state = {
+    view: 'single',            // 'single' | 'compare'
+    theme: 'slate',            // 'slate' | 'frost' | 'pocket'
+    singleMode: 'dark',        // manual dark/light in single mode
+    compareModeOverride: null, // null => each phone uses its own defaultMode
+    screen: 'shell',           // 'auth' | 'shell'
+    authTab: 'login',          // 'login' | 'register' | 'reset'
+    authBanner: 'none',        // 'none' | 'invite' | 'maintenance'
+    authCooldown: 0,
+    tab: 'rooms',              // 'rooms' | 'games' | 'settings'
+    role: 'owner',             // 'owner' | 'member' | 'admin'
+    emptyLobby: false,
+    vpnPhase: 'connected',     // 'idle' | 'connecting' | 'connected' | 'failed'
+    activeCode: 'ROOM88',
+    rooms: createInitialRooms(),
+    overlay: null,             // null | CREATE | JOIN | EASYN2N | DETAIL | CONFIRM_LEAVE | CONFIRM_CLOSE | CONFIRM_CREATE_SWITCH | CONFIRM_OWNER_LOGOUT | CONFIRM_KICK | NOTES | BLOCKED
+    overlayRoomCode: 'ROOM88',
+    joinPrefillCode: '',
+    easyN2nTab: 0,
+    inviteTtlDays: 3,
+    generatedInvite: '',
+    pendingKick: null,         // { roomCode, memberId, memberName, ban }
+    updateStatus: 'idle',      // 'idle' | 'checking' | 'downloading' | 'ready'
+    updateProgress: 0,
+    toast: '',
+    refreshing: false,
+    form: {
+      email: 'player@example.com',
+      password: '',
+      code: '',
+      nickname: '',
+      invite: '',
+      roomName: '',
+      roomCapacity: '16',
+      roomCode: '',
+      roomPassword: '',
+      detailPassword: '',
+      detailCapacity: '8'
+    }
+  };
+
+  let toastTimer = null;
+  let cooldownTimer = null;
+  let updateTimer = null;
+  let connectTimer = null;
+  const scrollCache = new Map();
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(msg) {
+    state.toast = msg;
+    document.querySelectorAll('.phone-toast').forEach(el => {
+      el.textContent = msg;
+      el.classList.add('show');
+    });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      state.toast = '';
+      document.querySelectorAll('.phone-toast').forEach(el => el.classList.remove('show'));
+    }, 2200);
+  }
+
+  function copyDemo(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    showToast(label ? '已复制' + label : '已复制到剪贴板');
+  }
+
+  function isOwnerOf(room) {
+    if (!room) return false;
+    return state.role === 'owner' && room.ownerId === 'me';
+  }
+  function isAdminRole() {
+    return state.role === 'admin';
+  }
+  function isMemberOf(room) {
+    if (!room) return false;
+    return isOwnerOf(room) || room.isMember;
+  }
+  function getActiveRoom() {
+    if (!state.activeCode) return null;
+    return state.rooms.find(r => r.code === state.activeCode) || null;
+  }
+  function getOverlayRoom() {
+    return state.rooms.find(r => r.code === state.overlayRoomCode) || getActiveRoom() || state.rooms[0] || null;
+  }
+
+  function getSortedRooms() {
+    if (state.emptyLobby) return [];
+    const list = state.rooms.slice();
+    list.sort((a, b) => {
+      const rank = r => (isOwnerOf(r) ? 0 : r.isMember ? 1 : 2);
+      return rank(a) - rank(b);
+    });
+    return list;
+  }
+
+  function getEffectiveMode(themeId) {
+    if (state.view === 'compare') {
+      return state.compareModeOverride || THEMES[themeId].defaultMode;
+    }
+    return state.singleMode;
+  }
+
+  function syncRoleRooms() {
+    const first = state.rooms.find(r => r.code === 'ROOM88');
+    if (!first) return;
+    if (state.role === 'owner') {
+      first.ownerId = 'me';
+      first.owner = '我';
+      first.isMember = true;
+      if (!first.members.some(m => m.id === 'me')) {
+        first.members.unshift({ id: 'me', name: '我', isOwner: true });
+      } else {
+        first.members = first.members.map(m => ({ ...m, isOwner: m.id === 'me' }));
+      }
+    } else if (state.role === 'member') {
+      first.ownerId = 'u0';
+      first.owner = '星河';
+      first.isMember = state.activeCode === 'ROOM88';
+      first.members = [
+        { id: 'u0', name: '星河', isOwner: true },
+        { id: 'm2', name: '阿杰', isOwner: false },
+        { id: 'm3', name: '林小鹿', isOwner: false }
+      ];
+      if (state.activeCode === 'ROOM88') {
+        first.members.splice(1, 0, { id: 'me', name: '我', isOwner: false });
+      }
+    } else {
+      first.ownerId = 'u0';
+      first.owner = '星河';
+      first.isMember = false;
+      first.members = [
+        { id: 'u0', name: '星河', isOwner: true },
+        { id: 'm2', name: '阿杰', isOwner: false },
+        { id: 'm3', name: '林小鹿', isOwner: false }
+      ];
+    }
+  }
+
+  function buildDemoParams(room) {
+    const r = room || { name: '泰拉瑞亚大师开荒', code: 'ROOM88' };
+    const server = 'demo.n2n.example:8362';
+    const community = 'DEMO_' + r.code;
+    const key = 'demo-key-8842';
+    const customArgs = '-E -A5';
+    const edgeCmd = 'edge -c ' + community + ' -k ' + key + ' -l ' + server + ' ' + customArgs;
+    const inner = btoa(server + '@' + community + '@' + key + '@' + customArgs);
+    const shareLink = 'easyn2n://' + btoa(inner);
+    return { roomName: r.name, roomCode: r.code, server, community, key, customArgs, edgeCmd, shareLink };
+  }
+
+  /* ==================== Scroll Position Persistence ==================== */
+  function captureScrolls() {
+    document.querySelectorAll('.tab-pane[data-scroll-key]').forEach(el => {
+      scrollCache.set(el.getAttribute('data-scroll-key'), el.scrollTop);
+    });
+  }
+  function restoreScrolls() {
+    document.querySelectorAll('.tab-pane[data-scroll-key]').forEach(el => {
+      const k = el.getAttribute('data-scroll-key');
+      if (scrollCache.has(k)) el.scrollTop = scrollCache.get(k);
+    });
+  }
+
+  /* ==================== Render Header Workbench ==================== */
+  function renderWorkbenchHeader() {
+    const header = document.getElementById('wbHeader');
+    const modeValue = state.view === 'compare' ? state.compareModeOverride : state.singleMode;
+    header.innerHTML = `
+      <div class="wb-row">
+        <div class="wb-title-wrap">
+          <div class="wb-brand-dot">${ICONS.maserMini}</div>
+          <div>
+            <span class="wb-title">Maser UI 主题原型评审台</span>
+            <span class="wb-subtitle">零依赖 · Compose 1:1 可还原 · 脱敏演示数据</span>
+          </div>
+        </div>
+        <div class="wb-row-controls">
+          <div class="wb-group">
+            <span class="wb-group-label">视图</span>
+            <button class="wb-btn ${state.view === 'single' ? 'active' : ''}" data-act="wb-view" data-val="single">单机深度交互</button>
+            <button class="wb-btn ${state.view === 'compare' ? 'active' : ''}" data-act="wb-view" data-val="compare">三方案并排对比</button>
+          </div>
+          ${state.view === 'single' ? `
+          <div class="wb-group">
+            <span class="wb-group-label">方案</span>
+            ${Object.values(THEMES).map(t => `<button class="wb-btn ${state.theme === t.id ? 'active' : ''}" data-act="wb-theme" data-val="${t.id}">${t.short}</button>`).join('')}
+          </div>` : ''}
+          <div class="wb-group">
+            <span class="wb-group-label">明暗</span>
+            <button class="wb-btn ${modeValue === 'dark' ? 'active' : ''}" data-act="wb-mode" data-val="dark">深色</button>
+            <button class="wb-btn ${modeValue === 'light' ? 'active' : ''}" data-act="wb-mode" data-val="light">浅色</button>
+            ${state.view === 'compare' ? `<button class="wb-btn ${modeValue === null ? 'active' : ''}" data-act="wb-mode" data-val="auto">各默认</button>` : ''}
+          </div>
+          <div class="wb-group">
+            <span class="wb-group-label">身份</span>
+            <button class="wb-btn ${state.role === 'owner' ? 'active' : ''}" data-act="wb-role" data-val="owner">房主</button>
+            <button class="wb-btn ${state.role === 'member' ? 'active' : ''}" data-act="wb-role" data-val="member">成员</button>
+            <button class="wb-btn ${state.role === 'admin' ? 'active' : ''}" data-act="wb-role" data-val="admin">管理员</button>
+          </div>
+        </div>
+      </div>
+      <div class="wb-row">
+        <div class="wb-row-controls">
+          <div class="wb-group">
+            <span class="wb-group-label">场景</span>
+            <button class="wb-btn ${state.screen === 'shell' && !state.emptyLobby && state.activeCode ? 'active' : ''}" data-act="wb-scene" data-val="connected">已入房连 VPN</button>
+            <button class="wb-btn ${state.screen === 'shell' && !state.emptyLobby && !state.activeCode ? 'active' : ''}" data-act="wb-scene" data-val="idle">未入房空闲</button>
+            <button class="wb-btn ${state.screen === 'shell' && state.emptyLobby ? 'active' : ''}" data-act="wb-scene" data-val="empty">大厅空态</button>
+            <button class="wb-btn ${state.screen === 'auth' && state.authBanner === 'none' ? 'active' : ''}" data-act="wb-scene" data-val="auth">登录页</button>
+            <button class="wb-btn ${state.screen === 'auth' && state.authBanner === 'invite' ? 'active' : ''}" data-act="wb-scene" data-val="auth-invite">登录·收邀请</button>
+            <button class="wb-btn ${state.screen === 'auth' && state.authBanner === 'maintenance' ? 'active' : ''}" data-act="wb-scene" data-val="auth-maint">登录·维护公告</button>
+          </div>
+          <span class="wb-hint">快捷浮层：</span>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="EASYN2N">双Tab复制</button>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="DETAIL">房间详情</button>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="CREATE">创建房间</button>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="JOIN">房码加入</button>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="CONFIRM_KICK">踢人确认</button>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="CONFIRM_LEAVE">离开确认</button>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="CONFIRM_CLOSE">结束确认</button>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="CONFIRM_CREATE_SWITCH">切换创建</button>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="CONFIRM_OWNER_LOGOUT">房主退登</button>
+          <button class="wb-btn pill" data-act="wb-ov" data-val="NOTES">更新说明</button>
+          <button class="wb-btn pill warn" data-act="wb-ov" data-val="BLOCKED">强更拦截</button>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ==================== Render App Screens Inside Phone ==================== */
+  function renderAuth() {
+    const t = state.authTab;
+    return `
+      <div class="auth-pane">
+        <div class="auth-brand">
+          <div class="brand-mark">${ICONS.maserMark}</div>
+          <div>
+            <div class="auth-title">Maser</div>
+            <div class="auth-tagline">N2N 虚拟局域网联机 · 安全直连</div>
+          </div>
+        </div>
+
+        ${state.authBanner === 'invite' ? `
+        <div class="notice-card ok">
+          <div style="color:var(--ok);margin-top:1px">${ICONS.spark}</div>
+          <div>
+            <div class="notice-title">收到房间邀请</div>
+            <div class="notice-desc">登录或注册后将自动加入「泰拉瑞亚大师开荒」并建立 VPN 连接</div>
+          </div>
+        </div>` : ''}
+
+        ${state.authBanner === 'maintenance' ? `
+        <div class="notice-card warn">
+          <div style="color:var(--warn);margin-top:1px">${ICONS.shield}</div>
+          <div>
+            <div class="notice-title">服务维护中</div>
+            <div class="notice-desc">预计维护窗口 20 分钟，维护期间暂不能创建或加入房间。</div>
+          </div>
+        </div>
+        <div class="notice-card info">
+          <div style="color:var(--accent);margin-top:1px">${ICONS.spark}</div>
+          <div>
+            <div class="notice-title">服务公告 · v1.1.0 已上线</div>
+            <div class="notice-desc">全新 SSE 实时房间保活与邀请链接能力现已启用，请保持客户端为最新版本。</div>
+          </div>
+        </div>` : ''}
+
+        <div class="card auth-card">
+          <div class="segmented">
+            <button class="seg-btn ${t === 'login' ? 'active' : ''}" data-act="auth-tab" data-val="login">登录</button>
+            <button class="seg-btn ${t === 'register' ? 'active' : ''}" data-act="auth-tab" data-val="register">注册</button>
+            <button class="seg-btn ${t === 'reset' ? 'active' : ''}" data-act="auth-tab" data-val="reset">忘记密码</button>
+          </div>
+
+          <div class="field">
+            <label class="field-label">邮箱</label>
+            <input class="input" type="email" data-bind="email" value="${esc(state.form.email)}" placeholder="player@example.com">
+          </div>
+
+          <div class="field">
+            <label class="field-label">${t === 'reset' ? '新密码' : '密码'}</label>
+            <input class="input" type="password" data-bind="password" value="${esc(state.form.password)}" placeholder="请输入密码">
+          </div>
+
+          ${t !== 'login' ? `
+          <div style="font-size:11px;color:var(--muted);margin-top:-4px">密码长度需为 8 至 256 字节。</div>
+          <div class="code-row">
+            <div class="field">
+              <label class="field-label">六位邮箱验证码</label>
+              <input class="input mono" type="text" maxlength="6" data-bind="code" value="${esc(state.form.code)}" placeholder="000000">
+            </div>
+            <button class="btn" style="height:40px" data-act="send-code" ${state.authCooldown > 0 ? 'disabled' : ''}>
+              ${state.authCooldown > 0 ? state.authCooldown + 's 后重发' : '发送验证码'}
+            </button>
+          </div>` : ''}
+
+          ${t === 'register' ? `
+          <div class="field">
+            <label class="field-label">昵称</label>
+            <input class="input" type="text" data-bind="nickname" value="${esc(state.form.nickname)}" placeholder="联机时展示的昵称">
+          </div>
+          <div class="field">
+            <label class="field-label">邀请码（选填）</label>
+            <input class="input mono" type="text" data-bind="invite" value="${esc(state.form.invite)}" placeholder="如开启邀请制请填写">
+          </div>` : ''}
+
+          <button class="btn btn-primary btn-fill" style="height:42px;margin-top:2px" data-act="auth-submit">
+            ${t === 'login' ? '登录' : t === 'register' ? '创建账号' : '重置密码'}
+          </button>
+        </div>
+
+        <div style="text-align:center;font-size:11px;color:var(--faint);padding-top:4px">
+          单设备登录保护已启用 · 新端登录将自动下线旧手机会话
+        </div>
+      </div>
+    `;
+  }
+
+  function renderHeroCard(room) {
+    const owner = isOwnerOf(room);
+    const phaseMap = {
+      connected: { label: '已连接', cls: 'ok', tone: 'var(--ok)', stripe: '' },
+      connecting: { label: '连接中…', cls: 'warn', tone: 'var(--warn)', stripe: 'connecting' },
+      failed: { label: '连接失败', cls: 'danger', tone: 'var(--danger)', stripe: 'failed' },
+      idle: { label: '未连接', cls: '', tone: 'var(--faint)', stripe: '' }
+    };
+    const ph = phaseMap[state.vpnPhase] || phaseMap.connected;
+    return `
+      <div class="hero-card" style="--hero-tone:${ph.tone}">
+        <div class="hero-stripe ${ph.stripe}">
+          <span style="display:flex;align-items:center;gap:6px"><span class="hero-led"></span>ACTIVE LINK · ${esc(room.code)}</span>
+          <span>${ph.label}</span>
+        </div>
+        <div class="hero-body">
+          <div class="hero-top">
+            <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1">
+              <span class="badge ${ph.cls}"><span class="badge-dot"></span>${ph.label}</span>
+              <span class="hero-room-name">${esc(room.name)}</span>
+            </div>
+            <span class="badge ${owner ? 'warn' : 'accent'}">${owner ? '房主' : isAdminRole() ? '管理员' : '已加入'}</span>
+          </div>
+          <div class="hero-ip-tray">
+            <div>
+              <div class="hero-ip-label">我的内网IP</div>
+              <div class="hero-ip-val">${state.vpnPhase === 'connected' ? esc(room.ip) : state.vpnPhase === 'connecting' ? '正在分配…' : '—'}</div>
+            </div>
+            <button class="icon-btn ok-soft sm" title="复制我的内网IP" data-act="copy-ip" data-val="${esc(room.ip)}" ${state.vpnPhase !== 'connected' ? 'disabled' : ''}>
+              ${ICONS.copy}
+            </button>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-sm btn-ghost" data-act="open-easyn2n" data-code="${esc(room.code)}">EasyN2N参数</button>
+            <button class="btn btn-sm btn-ghost" data-act="open-detail" data-code="${esc(room.code)}">房间管理</button>
+            <button class="btn btn-sm btn-danger" data-act="${owner ? 'req-close' : 'req-leave'}" data-code="${esc(room.code)}">
+              ${owner ? '结束' : '离开'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRoomsTab(themeId) {
+    const rooms = getSortedRooms();
+    const activeRoom = getActiveRoom();
+    const roleAdmin = isAdminRole();
+    return `
+      <div class="tab-pane ${state.tab === 'rooms' ? 'active' : 'inactive'}" data-scroll-key="${themeId}:rooms">
+        <div class="screen-head">
+          <div>
+            <h1 class="screen-title">房间</h1>
+            <div class="screen-sub">大厅共 <span class="mono">${rooms.length}</span> 个房间</div>
+          </div>
+          <div class="head-actions">
+            <button class="icon-btn accent" title="创建房间" data-act="req-create">${ICONS.add}</button>
+            <button class="icon-btn" title="通过房间码加入" data-act="open-join">${ICONS.keyJoin}</button>
+            <button class="icon-btn ${state.refreshing ? 'spin' : ''}" title="刷新房间" data-act="refresh">${ICONS.refresh}</button>
+          </div>
+        </div>
+
+        ${activeRoom ? renderHeroCard(activeRoom) : `
+        <div class="idle-bar">
+          <span class="idle-dot"></span>
+          <span>未连接 VPN · 点击下方房间即可一键加入并建立隧道</span>
+        </div>`}
+
+        <div class="section-label">
+          <span>联机大厅</span>
+          <span class="mono" style="font-size:10.5px">${roleAdmin ? '管理员视角' : isOwnerOf(activeRoom) ? '房主视角' : '成员视角'}</span>
+        </div>
+
+        ${rooms.length === 0 ? `
+        <div class="card" style="text-align:center;padding:28px 18px;display:flex;flex-direction:column;align-items:center;gap:10px">
+          <div style="width:42px;height:42px;border-radius:12px;background:var(--inset);display:grid;place-items:center;color:var(--muted)">${ICONS.roomTab}</div>
+          <div class="card-title">大厅暂无房间</div>
+          <div class="card-body">点击右上角 + 创建你的第一个联机房间，或输入 6 位房码加入。</div>
+          <button class="btn btn-primary btn-sm" data-act="req-create">创建房间</button>
+        </div>` : rooms.map(r => {
+          const owner = isOwnerOf(r);
+          const joined = isMemberOf(r);
+          const here = state.activeCode === r.code && state.vpnPhase === 'connected';
+          const canDetail = joined || roleAdmin;
+          return `
+          <div class="room-card ${here ? 'is-active' : ''} ${canDetail ? 'clickable' : ''}" ${canDetail ? `data-act="open-detail" data-code="${esc(r.code)}"` : ''}>
+            <div class="room-top">
+              <div class="room-name-row">
+                <span class="room-name">${esc(r.name)}</span>
+                ${r.hasPwd ? `<span style="color:var(--warn);display:inline-flex" title="密码房">${ICONS.lock}</span>` : ''}
+                ${here ? `<span class="badge ok"><span class="badge-dot"></span>已连接</span>` : owner ? `<span class="badge warn">房主</span>` : r.isMember ? `<span class="badge ok">已加入</span>` : ''}
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <button class="icon-btn sm ${here ? 'ok-soft' : 'ok'}" title="${here ? '已连接' : '加入房间'}" data-act="join-room" data-code="${esc(r.code)}" ${here ? 'disabled' : ''}>
+                  ${here ? ICONS.connected : ICONS.join}
+                </button>
+                ${(owner || roleAdmin) ? `
+                <button class="icon-btn sm danger-soft" title="结束房间" data-act="req-close" data-code="${esc(r.code)}">
+                  ${ICONS.stop}
+                </button>` : r.isMember ? `
+                <button class="icon-btn sm danger-soft" title="离开房间" data-act="req-leave" data-code="${esc(r.code)}">
+                  ${ICONS.leave}
+                </button>` : ''}
+              </div>
+            </div>
+            <div class="room-meta-row">
+              <span>房间码</span>
+              <span class="code-chip">${esc(r.code)}</span>
+              <button class="icon-btn xs" style="color:var(--ok);background:var(--ok-soft);border-color:transparent" title="复制房间码" data-act="copy-code" data-val="${esc(r.code)}">${ICONS.copy}</button>
+              <span class="mono">· ${r.members.length}/${r.max} 人</span>
+              ${!owner ? `<span>· ${esc(r.owner)}</span>` : ''}
+            </div>
+            ${joined ? `
+            <div class="room-param-row">
+              <div class="room-param-left">
+                <span style="color:var(--text);font-weight:600">EasyN2N参数</span>
+                <button class="icon-btn xs" style="color:var(--ok);background:var(--ok-soft);border-color:transparent" title="复制 EasyN2N 参数" data-act="open-easyn2n" data-code="${esc(r.code)}">${ICONS.copy}</button>
+              </div>
+              <span style="display:inline-flex;align-items:center;gap:2px;color:var(--faint);font-size:11px">成员与邀请 ${ICONS.chevron}</span>
+            </div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderGamesTab(themeId) {
+    const installedCount = GAMES.filter(g => g.installed).length;
+    return `
+      <div class="tab-pane ${state.tab === 'games' ? 'active' : 'inactive'}" data-scroll-key="${themeId}:games">
+        <div class="screen-head">
+          <div>
+            <h1 class="screen-title">游戏</h1>
+            <div class="screen-sub">服务端允许代理的联机游戏 · 已安装 <span class="mono">${installedCount}/${GAMES.length}</span></div>
+          </div>
+        </div>
+
+        <div class="section-label"><span>已安装</span><span class="mono">启动前校验入房与 VPN</span></div>
+        ${GAMES.filter(g => g.installed).map(g => `
+        <div class="game-card">
+          <div class="game-icon">${ICONS[g.icon]}</div>
+          <div class="game-info">
+            <div class="game-name">${esc(g.label)}</div>
+            <div class="game-pkg">${esc(g.pkg)}</div>
+          </div>
+          <button class="btn btn-ok btn-sm" data-act="open-game" data-pkg="${esc(g.pkg)}" data-label="${esc(g.label)}" data-installed="1">打开</button>
+        </div>`).join('')}
+
+        <div class="section-label" style="margin-top:4px"><span>未安装</span></div>
+        ${GAMES.filter(g => !g.installed).map(g => `
+        <div class="game-card uninstalled" data-act="open-game" data-pkg="${esc(g.pkg)}" data-label="${esc(g.label)}" data-installed="0">
+          <div class="game-icon" style="background:var(--inset);border:1px solid var(--border);color:var(--faint)">${ICONS.defaultApp}</div>
+          <div class="game-info">
+            <div class="game-name" style="color:var(--muted)">${esc(g.label)}</div>
+            <div class="game-pkg">未安装 · ${esc(g.pkg)}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderSettingsTab(themeId) {
+    const mode = getEffectiveMode(themeId);
+    const roleLabel = state.role === 'owner' ? '普通用户（房主）' : state.role === 'admin' ? '管理员' : '普通用户（成员）';
+    return `
+      <div class="tab-pane ${state.tab === 'settings' ? 'active' : 'inactive'}" data-scroll-key="${themeId}:settings">
+        <div class="screen-head">
+          <div>
+            <h1 class="screen-title">设置</h1>
+            <div class="screen-sub">账号、外观与版本更新</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="account-row">
+            <div class="avatar">M</div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;gap:6px">
+                <span style="font-size:15px;font-weight:700">演示玩家</span>
+                <span class="badge ${state.role === 'admin' ? 'warn' : 'accent'}">${roleLabel}</span>
+              </div>
+              <div class="mono" style="font-size:12px;color:var(--muted);margin-top:2px">player@example.com</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div class="card-title">外观模式</div>
+          <div class="segmented">
+            <button class="seg-btn" data-act="set-mode" data-val="auto">跟随系统</button>
+            <button class="seg-btn ${mode === 'dark' ? 'active' : ''}" data-act="set-mode" data-val="dark">深色</button>
+            <button class="seg-btn ${mode === 'light' ? 'active' : ''}" data-act="set-mode" data-val="light">浅色</button>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div class="card-title">检查更新</div>
+            <span class="badge ok">v1.1.0 (5)</span>
+          </div>
+          <div class="card-body">当前版本：<span class="mono" style="color:var(--text)">1.1.0（5）</span></div>
+          ${state.updateStatus === 'downloading' ? `
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)">
+              <span>下载增量更新 (BSDIFF_APK)…</span><span class="mono">${state.updateProgress}%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${state.updateProgress}%"></div></div>
+          </div>` : ''}
+          <div class="update-row">
+            <button class="btn btn-ok btn-sm" data-act="check-update" ${state.updateStatus === 'checking' || state.updateStatus === 'downloading' ? 'disabled' : ''}>
+              ${state.updateStatus === 'checking' ? '检查中…' : '检查更新'}
+            </button>
+            ${state.updateStatus === 'ready' ? `
+            <button class="btn btn-primary btn-sm" data-act="install-update">安装更新</button>
+            <button class="btn btn-ghost btn-sm" data-act="open-notes">更新说明</button>` : ''}
+          </div>
+          ${state.updateStatus === 'ready' ? `
+          <button class="btn btn-ghost btn-sm btn-fill" data-act="fallback-full">改用完整安装包</button>` : ''}
+        </div>
+
+        <div style="margin-top:auto;padding-top:14px">
+          <button class="btn btn-primary btn-fill" style="height:42px" data-act="req-logout">退出登录</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderBottomNav() {
+    return `
+      <nav class="bottom-nav">
+        <button class="nav-item ${state.tab === 'rooms' ? 'active' : ''}" data-act="nav-tab" data-val="rooms">
+          ${ICONS.roomTab}<span>房间</span>
+        </button>
+        <button class="nav-item ${state.tab === 'games' ? 'active' : ''}" data-act="nav-tab" data-val="games">
+          ${ICONS.gameTab}<span>游戏</span>
+        </button>
+        <button class="nav-item ${state.tab === 'settings' ? 'active' : ''}" data-act="nav-tab" data-val="settings">
+          ${ICONS.settingsTab}<span>设置</span>
+        </button>
+      </nav>
+    `;
+  }
+
+  /* ==================== Overlays: Bottom Sheets & Center Dialogs ==================== */
+  function renderOverlay() {
+    const ov = state.overlay;
+    if (!ov) return '';
+    const r = getOverlayRoom();
+    const isSheet = ov === 'CREATE' || ov === 'JOIN' || ov === 'EASYN2N' || ov === 'DETAIL';
+
+    if (isSheet) {
+      let inner = '';
+      if (ov === 'CREATE') {
+        inner = `
+          <div class="sheet-head">
+            <div><div class="sheet-title">创建房间</div><div class="sheet-sub">创建后将自动建立 N2N VPN 连接</div></div>
+            <button class="icon-btn sm" data-act="close-ov">${ICONS.close}</button>
+          </div>
+          <div class="field">
+            <label class="field-label">房间名称</label>
+            <input class="input" type="text" data-bind="roomName" value="${esc(state.form.roomName)}" placeholder="例如：周末泰拉瑞亚开荒">
+          </div>
+          <div class="field">
+            <label class="field-label">人数上限（1–100，默认 16）</label>
+            <input class="input mono" type="number" min="1" max="100" data-bind="roomCapacity" value="${esc(state.form.roomCapacity)}">
+          </div>
+          <div class="field">
+            <label class="field-label">房间密码（选填）</label>
+            <input class="input" type="password" data-bind="roomPassword" value="${esc(state.form.roomPassword)}" placeholder="留空表示公开房间">
+          </div>
+          <div class="dialog-actions" style="margin-top:4px">
+            <button class="btn" data-act="close-ov">取消</button>
+            <button class="btn btn-primary" data-act="submit-create">创建并连接</button>
+          </div>
+        `;
+      } else if (ov === 'JOIN') {
+        inner = `
+          <div class="sheet-head">
+            <div><div class="sheet-title">通过房间码加入</div><div class="sheet-sub">加入成功后自动建立 VPN 隧道</div></div>
+            <button class="icon-btn sm" data-act="close-ov">${ICONS.close}</button>
+          </div>
+          <div class="field">
+            <label class="field-label">六位房间码</label>
+            <input class="input mono" type="text" maxlength="6" data-bind="roomCode" value="${esc(state.form.roomCode || state.joinPrefillCode)}" placeholder="ROOM88" style="text-transform:uppercase">
+          </div>
+          <div class="field">
+            <label class="field-label">房间密码（选填）</label>
+            <input class="input" type="password" data-bind="roomPassword" value="${esc(state.form.roomPassword)}" placeholder="如为密码房请输入">
+          </div>
+          <div class="dialog-actions" style="margin-top:4px">
+            <button class="btn" data-act="close-ov">取消</button>
+            <button class="btn btn-primary" data-act="submit-join">加入并连接</button>
+          </div>
+        `;
+      } else if (ov === 'EASYN2N') {
+        const p = buildDemoParams(r);
+        inner = `
+          <div class="sheet-head">
+            <div>
+              <div class="sheet-title">EasyN2N 联机参数</div>
+              <div class="sheet-sub">${esc(p.roomName)} · <span class="mono">${esc(p.roomCode)}</span>（演示参数）</div>
+            </div>
+            <button class="icon-btn sm" data-act="close-ov">${ICONS.close}</button>
+          </div>
+          <div class="segmented">
+            <button class="seg-btn ${state.easyN2nTab === 0 ? 'active' : ''}" data-act="easy-tab" data-val="0">各项信息</button>
+            <button class="seg-btn ${state.easyN2nTab === 1 ? 'active' : ''}" data-act="easy-tab" data-val="1">和 Easy N2N(小黄鸭) 玩</button>
+          </div>
+          ${state.easyN2nTab === 0 ? `
+            ${[
+              ['服务器地址', p.server, false],
+              ['小组名称 (-c)', p.community, true],
+              ['加密密钥 (-k)', p.key, true],
+              ['自定义参数', p.customArgs, true],
+              ['完整 edge 命令', p.edgeCmd, true]
+            ].map(([label, val, sens]) => `
+            <div class="copy-row">
+              <div class="copy-row-text">
+                <div class="copy-row-label">${label}${sens ? '<span class="sens-tag">敏感</span>' : ''}</div>
+                <div class="copy-row-val">${esc(val)}</div>
+              </div>
+              <button class="icon-btn ok-soft sm" title="复制${label}" data-act="copy-val" data-val="${esc(val)}" data-label="${label}">${ICONS.copy}</button>
+            </div>`).join('')}
+          ` : `
+            <div class="sub-panel">
+              <div class="card-body">复制下方链接到 PC 端 EasyN2N 点击导入，即可自动填完服务器、小组名、密钥与加密参数。</div>
+              <div class="link-box">${esc(p.shareLink)}</div>
+              <button class="btn btn-primary btn-fill" data-act="copy-val" data-val="${esc(p.shareLink)}" data-label="EasyN2N 链接">复制</button>
+            </div>
+          `}
+          <button class="btn btn-ghost btn-fill" data-act="close-ov">关闭</button>
+        `;
+      } else if (ov === 'DETAIL' && r) {
+        const owner = isOwnerOf(r);
+        const canMod = owner || isAdminRole();
+        inner = `
+          <div class="sheet-head">
+            <div>
+              <div class="sheet-title">${esc(r.name)}</div>
+              <div class="sheet-sub">房间码：<span class="mono">${esc(r.code)}</span> · <span class="mono">${r.members.length}/${r.max}</span> 人</div>
+            </div>
+            <button class="icon-btn sm" data-act="close-ov">${ICONS.close}</button>
+          </div>
+
+          ${(owner || r.isMember) ? `
+          <div class="sub-panel">
+            <div class="card-title" style="font-size:13px">邀请链接（免密加入，改密后失效）</div>
+            <div class="segmented">
+              ${[1, 3, 7].map(d => `<button class="seg-btn ${state.inviteTtlDays === d ? 'active' : ''}" data-act="set-ttl" data-val="${d}">${d} 天</button>`).join('')}
+            </div>
+            <button class="btn btn-ok btn-sm btn-fill" data-act="gen-invite">生成邀请链接</button>
+            ${state.generatedInvite ? `
+            <div class="copy-row">
+              <div class="copy-row-text">
+                <div class="copy-row-label">已生成链接（${state.inviteTtlDays} 天有效）</div>
+                <div class="copy-row-val">${esc(state.generatedInvite)}</div>
+              </div>
+              <button class="icon-btn ok-soft sm" data-act="copy-val" data-val="${esc(state.generatedInvite)}" data-label="邀请链接">${ICONS.copy}</button>
+            </div>` : ''}
+          </div>` : ''}
+
+          <div class="sub-panel">
+            <div class="card-title" style="font-size:13px">在线成员（<span class="mono">${r.members.length}</span>）</div>
+            <div>
+              ${r.members.map(m => `
+              <div class="member-row">
+                <div class="member-left">
+                  <div class="mini-avatar">${esc(m.name.slice(0, 1))}</div>
+                  <span>${esc(m.name)}</span>
+                  ${m.isOwner ? '<span class="badge warn">房主</span>' : ''}
+                </div>
+                ${(canMod && !m.isOwner) ? `
+                <button class="icon-btn danger-soft sm" title="踢出${esc(m.name)}" data-act="req-kick" data-code="${esc(r.code)}" data-mid="${esc(m.id)}" data-mname="${esc(m.name)}">${ICONS.kick}</button>` : ''}
+              </div>`).join('')}
+            </div>
+          </div>
+
+          ${(canMod && r.bans.length > 0) ? `
+          <div class="sub-panel" style="border-color:rgba(239,68,68,0.28)">
+            <div class="card-title" style="font-size:13px;color:var(--danger)">已拉黑用户（<span class="mono">${r.bans.length}</span>）</div>
+            ${r.bans.map(b => `
+            <div class="member-row">
+              <div class="member-left"><div class="mini-avatar" style="background:var(--danger-soft);color:var(--danger)">${esc(b.name.slice(0, 1))}</div><span>${esc(b.name)}</span></div>
+              <button class="btn btn-ghost btn-sm" data-act="unban" data-code="${esc(r.code)}" data-bid="${esc(b.id)}">解除拉黑</button>
+            </div>`).join('')}
+          </div>` : ''}
+
+          ${owner ? `
+          <div class="sub-panel">
+            <div class="card-title" style="font-size:13px">房主设置</div>
+            <div class="field">
+              <label class="field-label">新房间密码（修改后旧邀请链接失效）</label>
+              <input class="input" type="password" data-bind="detailPassword" value="${esc(state.form.detailPassword)}" placeholder="输入新密码">
+            </div>
+            <div style="display:flex;gap:7px">
+              <button class="btn btn-primary btn-sm" style="flex:1" data-act="save-pwd" data-code="${esc(r.code)}">修改密码</button>
+              ${r.hasPwd ? `<button class="btn btn-ghost btn-sm" data-act="clear-pwd" data-code="${esc(r.code)}">清空密码</button>` : ''}
+            </div>
+            <div class="field">
+              <label class="field-label">人数上限（${r.members.length}–100）</label>
+              <div style="display:flex;gap:7px">
+                <input class="input mono" type="number" min="${r.members.length}" max="100" data-bind="detailCapacity" value="${esc(state.form.detailCapacity || r.max)}" style="flex:1">
+                <button class="btn btn-ok btn-sm" style="height:40px" data-act="save-cap" data-code="${esc(r.code)}">更新上限</button>
+              </div>
+            </div>
+          </div>` : ''}
+        `;
+      }
+      return `<div class="overlay-root sheet-mode" data-act="scrim-close"><div class="sheet-panel" data-stop="1"><div class="sheet-handle"></div>${inner}</div></div>`;
+    }
+
+    /* Center Confirm Dialogs */
+    let dialogInner = '';
+    let dismissible = true;
+    if (ov === 'CONFIRM_LEAVE') {
+      dialogInner = `
+        <div class="dialog-title">离开房间</div>
+        <div class="dialog-body">离开「${esc(r ? r.name : '')}」后将自动断开 VPN 并移出成员资格。</div>
+        <div class="dialog-actions">
+          <button class="btn" data-act="close-ov">取消</button>
+          <button class="btn btn-primary" data-act="confirm-leave" data-code="${esc(r ? r.code : '')}">确认离开</button>
+        </div>`;
+    } else if (ov === 'CONFIRM_CLOSE') {
+      dialogInner = `
+        <div class="dialog-title">结束房间</div>
+        <div class="dialog-body">结束「${esc(r ? r.name : '')}」后，所有成员将被自动断开 VPN，邀请链接也会失效。</div>
+        <div class="dialog-actions">
+          <button class="btn" data-act="close-ov">取消</button>
+          <button class="btn btn-primary" data-act="confirm-close" data-code="${esc(r ? r.code : '')}">确认结束</button>
+        </div>`;
+    } else if (ov === 'CONFIRM_CREATE_SWITCH') {
+      const active = getActiveRoom();
+      const owner = isOwnerOf(active);
+      dialogInner = `
+        <div class="dialog-title">已在房间中</div>
+        <div class="dialog-body">${owner
+          ? `你当前是「${esc(active ? active.name : '')}」房主，创建新房间将先结束当前房间并断开 VPN，是否继续？`
+          : `创建新房间将先离开「${esc(active ? active.name : '')}」并断开 VPN，是否继续？`}</div>
+        <div class="dialog-actions">
+          <button class="btn" data-act="close-ov">取消</button>
+          <button class="btn btn-primary" data-act="confirm-create-switch">${owner ? '结束并创建' : '离开并创建'}</button>
+        </div>`;
+    } else if (ov === 'CONFIRM_OWNER_LOGOUT') {
+      const active = getActiveRoom();
+      dialogInner = `
+        <div class="dialog-title">退出登录</div>
+        <div class="dialog-body">你是当前房间「${esc(active ? active.name : '')}」房主，退出登录将解散当前房间并断开所有成员 VPN，确认退出？</div>
+        <div class="dialog-actions">
+          <button class="btn" data-act="close-ov">取消</button>
+          <button class="btn btn-primary" data-act="confirm-logout">解散并退出</button>
+        </div>`;
+    } else if (ov === 'CONFIRM_KICK') {
+      const pk = state.pendingKick || { roomCode: r ? r.code : 'ROOM88', memberId: 'm2', memberName: '阿杰', ban: false };
+      dialogInner = `
+        <div class="dialog-title">踢出成员</div>
+        <div class="dialog-body">确定将「${esc(pk.memberName)}」移出房间？</div>
+        <div class="check-row" data-act="toggle-kick-ban">
+          <div class="check-box ${pk.ban ? 'checked' : ''}">${pk.ban ? ICONS.connected : ''}</div>
+          <span>不允许该用户再次加入</span>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn" data-act="back-detail">取消</button>
+          <button class="btn btn-primary" data-act="confirm-kick">确认踢出</button>
+        </div>`;
+    } else if (ov === 'NOTES') {
+      dialogInner = `
+        <div class="dialog-title">更新说明 · v1.2.0</div>
+        <div class="dialog-body">全新主题系统升级：重构房间 Hero 状态卡、底部抽屉表单、三栏无重建切换，优化 Android 10–16 渲染帧率并修复弱网重连偶发延迟。</div>
+        <button class="btn btn-ghost btn-fill" data-act="close-ov">关闭</button>`;
+    } else if (ov === 'BLOCKED') {
+      dismissible = false;
+      dialogInner = `
+        <div class="dialog-title">需要更新 Maser</div>
+        <div class="dialog-body">当前版本已低于服务端支持的最低版本。请更新后继续使用。</div>
+        <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+        <button class="btn btn-primary btn-fill" data-act="install-update">安装更新（演示退出拦截）</button>`;
+    }
+    return `<div class="overlay-root dialog-mode" ${dismissible ? 'data-act="scrim-close"' : ''}><div class="dialog-panel" data-stop="1">${dialogInner}</div></div>`;
+  }
+
+  /* ==================== Render Complete Phone Frame ==================== */
+  function renderPhone(themeId) {
+    const mode = getEffectiveMode(themeId);
+    const vpnOn = state.screen === 'shell' && state.activeCode && state.vpnPhase === 'connected';
+    return `
+      <div class="phone-bezel">
+        <div class="phone-screen" data-theme="${themeId}" data-mode="${mode}">
+          <div class="canvas-backdrop"></div>
+          <div class="phone-punch"></div>
+          <div class="status-bar">
+            <span>3:20</span>
+            <div class="status-right">
+              ${vpnOn ? '<span class="vpn-chip">VPN</span>' : ''}
+              ${ICONS.wifi}
+              ${ICONS.battery}
+            </div>
+          </div>
+
+          <div class="app-root">
+            ${state.screen === 'auth' ? renderAuth() : `
+              <div class="tab-stack">
+                ${renderRoomsTab(themeId)}
+                ${renderGamesTab(themeId)}
+                ${renderSettingsTab(themeId)}
+              </div>
+              ${renderBottomNav()}
+            `}
+          </div>
+
+          ${renderOverlay()}
+          <div class="phone-toast ${state.toast ? 'show' : ''}">${esc(state.toast)}</div>
+          <div class="gesture-pill"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSpecPanel() {
+    const meta = THEMES[state.theme];
+    const mode = getEffectiveMode(state.theme);
+    const swatches = meta.swatches[mode];
+    return `
+      <aside class="spec-panel">
+        <div class="spec-section">
+          <div class="spec-kicker">Design Direction · ${meta.id.toUpperCase()}</div>
+          <div class="spec-title">${meta.name} · ${meta.label}</div>
+          <p class="spec-desc">${meta.thesis}</p>
+        </div>
+
+        <div class="spec-divider"></div>
+
+        <div class="spec-section">
+          <div class="spec-meta-row"><span>默认推荐模式</span><span class="spec-tag">${meta.defaultMode === 'dark' ? 'DARK' : 'LIGHT'}</span></div>
+          <div class="spec-meta-row"><span>Hero 卡片特征</span><span style="color:var(--wb-text);font-size:11.5px;text-align:right">${meta.heroType}</span></div>
+          <div class="spec-meta-row"><span>底部导航形态</span><span style="color:var(--wb-text);font-size:11.5px;text-align:right">${meta.navType}</span></div>
+        </div>
+
+        <div class="spec-divider"></div>
+
+        <div class="spec-section">
+          <div class="spec-kicker">Palette Tokens (${mode.toUpperCase()})</div>
+          <div class="swatch-grid">
+            ${swatches.map(([name, hex]) => `
+              <div class="swatch">
+                <div class="swatch-chip" style="background:${hex}"></div>
+                <div><div class="swatch-name">${name}</div><div class="swatch-hex">${hex}</div></div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="spec-divider"></div>
+
+        <div class="spec-section">
+          <div class="spec-kicker">Jetpack Compose 1:1 还原要点</div>
+          <ul class="spec-list">
+            ${meta.compose.map(item => `<li>${item}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="spec-divider"></div>
+
+        <div class="spec-section">
+          <div class="spec-kicker">快速跳转页面与弹窗</div>
+          <div class="spec-actions">
+            <button class="wb-btn pill" data-act="wb-tab" data-val="rooms">房间 Tab</button>
+            <button class="wb-btn pill" data-act="wb-tab" data-val="games">游戏 Tab</button>
+            <button class="wb-btn pill" data-act="wb-tab" data-val="settings">设置 Tab</button>
+            <button class="wb-btn pill" data-act="wb-ov" data-val="EASYN2N">双Tab复制</button>
+            <button class="wb-btn pill" data-act="wb-ov" data-val="DETAIL">房间详情</button>
+            <button class="wb-btn pill" data-act="wb-ov" data-val="CREATE">创建房间</button>
+            <button class="wb-btn pill" data-act="wb-ov" data-val="JOIN">房码加入</button>
+            <button class="wb-btn pill" data-act="wb-ov" data-val="CONFIRM_KICK">踢人确认</button>
+            <button class="wb-btn pill warn" data-act="wb-ov" data-val="BLOCKED">强更拦截</button>
+          </div>
+        </div>
+      </aside>
+    `;
+  }
+
+  function render() {
+    captureScrolls();
+    renderWorkbenchHeader();
+    const stage = document.getElementById('wbStage');
+    if (state.view === 'single') {
+      stage.innerHTML = `<div class="single-layout">${renderPhone(state.theme)}${renderSpecPanel()}</div>`;
+    } else {
+      stage.innerHTML = `
+        <div class="compare-layout">
+          ${Object.values(THEMES).map(t => {
+            const eff = getEffectiveMode(t.id);
+            return `
+            <div class="compare-col">
+              <div class="compare-head">
+                <div>
+                  <div class="compare-head-title">${t.short} · ${t.name}</div>
+                  <div class="compare-head-sub">
+                    <span>${t.label}</span>
+                    <span class="compare-badge">${eff === 'dark' ? '深色' : '浅色'}${state.compareModeOverride === null ? ' · 默认' : ''}</span>
+                  </div>
+                </div>
+                <button class="compare-enter" data-act="enter-single" data-val="${t.id}">进入单机体验</button>
+              </div>
+              <div class="compare-scale-box">${renderPhone(t.id)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+    restoreScrolls();
+  }
+
+  /* ==================== Simulated Async Flows ==================== */
+  function startConnect(code) {
+    clearTimeout(connectTimer);
+    state.activeCode = code;
+    state.vpnPhase = 'connecting';
+    state.overlay = null;
+    render();
+    connectTimer = setTimeout(() => {
+      state.vpnPhase = 'connected';
+      showToast('已连接，可前往「游戏」启动联机');
+      render();
+    }, 650);
+  }
+
+  function startUpdateFlow() {
+    clearInterval(updateTimer);
+    state.updateStatus = 'checking';
+    state.updateProgress = 0;
+    render();
+    setTimeout(() => {
+      state.updateStatus = 'downloading';
+      render();
+      updateTimer = setInterval(() => {
+        state.updateProgress = Math.min(100, state.updateProgress + 16);
+        document.querySelectorAll('.progress-fill').forEach(el => {
+          el.style.width = state.updateProgress + '%';
+        });
+        if (state.updateProgress >= 100) {
+          clearInterval(updateTimer);
+          state.updateStatus = 'ready';
+          showToast('已下载并校验更新包（演示）');
+          render();
+        } else {
+          render();
+        }
+      }, 170);
+    }, 520);
+  }
+
+  /* ==================== Event Delegation ==================== */
+  document.addEventListener('input', e => {
+    const key = e.target && e.target.getAttribute && e.target.getAttribute('data-bind');
+    if (!key) return;
+    state.form[key] = e.target.value;
+    // Mirror input live into sibling phones in compare mode without losing focus
+    document.querySelectorAll(`[data-bind="${key}"]`).forEach(el => {
+      if (el !== e.target) el.value = e.target.value;
+    });
+  });
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const act = btn.getAttribute('data-act');
+    const val = btn.getAttribute('data-val');
+    const code = btn.getAttribute('data-code');
+
+    if (act === 'scrim-close') {
+      if (e.target.closest('[data-stop]')) return;
+      state.overlay = null;
+      render();
+      return;
+    }
+
+    // Stop propagation on nested buttons inside clickable room cards
+    if (act === 'join-room' || act === 'req-close' || act === 'req-leave' || act === 'copy-code' || act === 'open-easyn2n') {
+      e.stopPropagation();
+    }
+
+    switch (act) {
+      case 'wb-view':
+        state.view = val;
+        render();
+        break;
+      case 'wb-theme':
+        state.theme = val;
+        state.singleMode = THEMES[val].defaultMode;
+        render();
+        break;
+      case 'enter-single':
+        state.theme = val;
+        state.singleMode = getEffectiveMode(val);
+        state.view = 'single';
+        render();
+        break;
+      case 'wb-mode':
+        if (state.view === 'compare') {
+          state.compareModeOverride = val === 'auto' ? null : val;
+        } else {
+          state.singleMode = val;
+        }
+        render();
+        break;
+      case 'set-mode':
+        if (state.view === 'compare') {
+          state.compareModeOverride = val === 'auto' ? null : val;
+        } else if (val !== 'auto') {
+          state.singleMode = val;
+        }
+        showToast(val === 'auto' ? '已设为跟随系统（演示）' : val === 'dark' ? '已切换深色模式' : '已切换浅色模式');
+        render();
+        break;
+      case 'wb-role':
+        state.role = val;
+        syncRoleRooms();
+        render();
+        break;
+      case 'wb-tab':
+        state.screen = 'shell';
+        state.tab = val;
+        state.overlay = null;
+        render();
+        break;
+      case 'wb-scene':
+        state.overlay = null;
+        if (val === 'connected') {
+          state.screen = 'shell';
+          state.emptyLobby = false;
+          state.activeCode = 'ROOM88';
+          state.vpnPhase = 'connected';
+          state.tab = 'rooms';
+          syncRoleRooms();
+        } else if (val === 'idle') {
+          state.screen = 'shell';
+          state.emptyLobby = false;
+          state.activeCode = null;
+          state.vpnPhase = 'idle';
+          state.tab = 'rooms';
+          syncRoleRooms();
+        } else if (val === 'empty') {
+          state.screen = 'shell';
+          state.emptyLobby = true;
+          state.activeCode = null;
+          state.vpnPhase = 'idle';
+          state.tab = 'rooms';
+        } else if (val === 'auth') {
+          state.screen = 'auth';
+          state.authBanner = 'none';
+        } else if (val === 'auth-invite') {
+          state.screen = 'auth';
+          state.authBanner = 'invite';
+        } else if (val === 'auth-maint') {
+          state.screen = 'auth';
+          state.authBanner = 'maintenance';
+        }
+        render();
+        break;
+      case 'wb-ov':
+        state.screen = 'shell';
+        if (val === 'CONFIRM_KICK') {
+          const rm = getActiveRoom() || state.rooms[0];
+          const target = rm.members.find(m => !m.isOwner) || { id: 'm2', name: '阿杰' };
+          state.overlayRoomCode = rm.code;
+          state.pendingKick = { roomCode: rm.code, memberId: target.id, memberName: target.name, ban: false };
+        } else {
+          state.overlayRoomCode = state.activeCode || (state.rooms[0] && state.rooms[0].code);
+        }
+        state.overlay = val;
+        render();
+        break;
+      case 'auth-tab':
+        state.authTab = val;
+        render();
+        break;
+      case 'send-code':
+        state.authCooldown = 60;
+        showToast('验证码已发送（演示）');
+        clearInterval(cooldownTimer);
+        cooldownTimer = setInterval(() => {
+          state.authCooldown -= 1;
+          if (state.authCooldown <= 0) clearInterval(cooldownTimer);
+          render();
+        }, 1000);
+        render();
+        break;
+      case 'auth-submit': {
+        const hadInvite = state.authBanner === 'invite';
+        state.screen = 'shell';
+        state.authBanner = 'none';
+        state.tab = 'rooms';
+        if (hadInvite) {
+          startConnect('ROOM88');
+          showToast('登录成功，正在自动加入邀请房间…');
+        } else {
+          showToast(state.authTab === 'reset' ? '密码已重置并登录（演示）' : '登录成功');
+          render();
+        }
+        break;
+      }
+      case 'nav-tab':
+        state.tab = val;
+        render();
+        break;
+      case 'refresh':
+        state.refreshing = true;
+        render();
+        setTimeout(() => {
+          state.refreshing = false;
+          showToast('大厅已刷新');
+          render();
+        }, 550);
+        break;
+      case 'req-create':
+        if (getActiveRoom()) {
+          state.overlay = 'CONFIRM_CREATE_SWITCH';
+        } else {
+          state.overlay = 'CREATE';
+        }
+        render();
+        break;
+      case 'confirm-create-switch':
+        state.overlay = 'CREATE';
+        render();
+        break;
+      case 'open-join':
+        state.joinPrefillCode = '';
+        state.form.roomCode = '';
+        state.overlay = 'JOIN';
+        render();
+        break;
+      case 'submit-create': {
+        const name = (state.form.roomName || '').trim() || '新建联机房间';
+        const cap = Math.max(1, Math.min(100, parseInt(state.form.roomCapacity, 10) || 16));
+        const newCode = 'MS' + Math.floor(1000 + Math.random() * 8999);
+        if (state.activeCode) {
+          state.rooms = state.rooms.filter(rm => rm.code !== state.activeCode || !isOwnerOf(rm));
+          state.rooms.forEach(rm => { if (rm.code === state.activeCode) rm.isMember = false; });
+        }
+        state.rooms.unshift({
+          code: newCode,
+          name,
+          owner: '我',
+          ownerId: 'me',
+          max: cap,
+          hasPwd: Boolean(state.form.roomPassword),
+          isMember: true,
+          ip: '10.64.0.' + Math.floor(40 + Math.random() * 90),
+          members: [{ id: 'me', name: '我', isOwner: true }],
+          bans: []
+        });
+        state.role = 'owner';
+        state.emptyLobby = false;
+        state.form.roomName = '';
+        state.form.roomPassword = '';
+        startConnect(newCode);
+        break;
+      }
+      case 'submit-join': {
+        const rc = ((state.form.roomCode || state.joinPrefillCode || 'ROOM88').trim().toUpperCase());
+        const target = state.rooms.find(rm => rm.code === rc) || state.rooms[0];
+        if (!target) { showToast('未找到对应房间'); return; }
+        target.isMember = true;
+        if (!target.members.some(m => m.id === 'me')) {
+          target.members.push({ id: 'me', name: '我', isOwner: false });
+        }
+        state.form.roomPassword = '';
+        startConnect(target.code);
+        break;
+      }
+      case 'join-room': {
+        const target = state.rooms.find(rm => rm.code === code);
+        if (!target) return;
+        if (target.hasPwd && !isMemberOf(target) && !isAdminRole()) {
+          state.joinPrefillCode = target.code;
+          state.form.roomCode = target.code;
+          state.overlay = 'JOIN';
+          render();
+          return;
+        }
+        target.isMember = true;
+        if (!target.members.some(m => m.id === 'me')) {
+          target.members.push({ id: 'me', name: '我', isOwner: false });
+        }
+        startConnect(target.code);
+        break;
+      }
+      case 'open-easyn2n':
+        state.overlayRoomCode = code;
+        state.easyN2nTab = 0;
+        state.overlay = 'EASYN2N';
+        render();
+        break;
+      case 'easy-tab':
+        state.easyN2nTab = Number(val);
+        render();
+        break;
+      case 'open-detail':
+        state.overlayRoomCode = code;
+        const detRoom = state.rooms.find(rm => rm.code === code);
+        if (detRoom) state.form.detailCapacity = String(detRoom.max);
+        state.generatedInvite = '';
+        state.overlay = 'DETAIL';
+        render();
+        break;
+      case 'set-ttl':
+        state.inviteTtlDays = Number(val);
+        render();
+        break;
+      case 'gen-invite':
+        state.generatedInvite = 'https://n2n.example/invite/demo-' + state.inviteTtlDays + 'd-' + Math.random().toString(36).slice(2, 8);
+        showToast('已生成免密邀请链接');
+        render();
+        break;
+      case 'req-kick':
+        state.pendingKick = {
+          roomCode: code,
+          memberId: btn.getAttribute('data-mid'),
+          memberName: btn.getAttribute('data-mname'),
+          ban: false
+        };
+        state.overlay = 'CONFIRM_KICK';
+        render();
+        break;
+      case 'toggle-kick-ban':
+        if (state.pendingKick) state.pendingKick.ban = !state.pendingKick.ban;
+        render();
+        break;
+      case 'back-detail':
+        state.overlay = 'DETAIL';
+        render();
+        break;
+      case 'confirm-kick': {
+        if (state.pendingKick) {
+          const rm = state.rooms.find(x => x.code === state.pendingKick.roomCode);
+          if (rm) {
+            rm.members = rm.members.filter(m => m.id !== state.pendingKick.memberId);
+            if (state.pendingKick.ban && !rm.bans.some(b => b.id === state.pendingKick.memberId)) {
+              rm.bans.push({ id: state.pendingKick.memberId, name: state.pendingKick.memberName });
+            }
+          }
+          showToast(state.pendingKick.ban ? '已踢出并禁止再次加入' : '已将成员移出房间');
+        }
+        state.pendingKick = null;
+        state.overlay = 'DETAIL';
+        render();
+        break;
+      }
+      case 'unban': {
+        const rm = state.rooms.find(x => x.code === code);
+        const bid = btn.getAttribute('data-bid');
+        if (rm) rm.bans = rm.bans.filter(b => b.id !== bid);
+        showToast('已解除拉黑');
+        render();
+        break;
+      }
+      case 'save-pwd': {
+        const rm = state.rooms.find(x => x.code === code);
+        if (!state.form.detailPassword) { showToast('请输入新密码'); return; }
+        if (rm) rm.hasPwd = true;
+        state.form.detailPassword = '';
+        state.generatedInvite = '';
+        showToast('密码已更新，旧邀请链接已失效');
+        render();
+        break;
+      }
+      case 'clear-pwd': {
+        const rm = state.rooms.find(x => x.code === code);
+        if (rm) rm.hasPwd = false;
+        state.generatedInvite = '';
+        showToast('已清空房间密码');
+        render();
+        break;
+      }
+      case 'save-cap': {
+        const rm = state.rooms.find(x => x.code === code);
+        if (rm) {
+          const cap = Math.max(rm.members.length, Math.min(100, parseInt(state.form.detailCapacity, 10) || rm.max));
+          rm.max = cap;
+          state.form.detailCapacity = String(cap);
+          showToast('人数上限已更新为 ' + cap);
+        }
+        render();
+        break;
+      }
+      case 'req-leave':
+        state.overlayRoomCode = code;
+        state.overlay = 'CONFIRM_LEAVE';
+        render();
+        break;
+      case 'confirm-leave': {
+        const rm = state.rooms.find(x => x.code === code);
+        if (rm) {
+          rm.isMember = false;
+          rm.members = rm.members.filter(m => m.id !== 'me');
+        }
+        if (state.activeCode === code) {
+          state.activeCode = null;
+          state.vpnPhase = 'idle';
+        }
+        state.overlay = null;
+        showToast('已离开房间并断开 VPN');
+        render();
+        break;
+      }
+      case 'req-close':
+        state.overlayRoomCode = code;
+        state.overlay = 'CONFIRM_CLOSE';
+        render();
+        break;
+      case 'confirm-close': {
+        state.rooms = state.rooms.filter(x => x.code !== code);
+        if (state.activeCode === code) {
+          state.activeCode = null;
+          state.vpnPhase = 'idle';
+        }
+        if (state.rooms.length === 0) state.emptyLobby = true;
+        state.overlay = null;
+        showToast('房间已结束并断开所有成员 VPN');
+        render();
+        break;
+      }
+      case 'req-logout':
+        if (isOwnerOf(getActiveRoom())) {
+          state.overlay = 'CONFIRM_OWNER_LOGOUT';
+          render();
+        } else {
+          state.screen = 'auth';
+          state.activeCode = null;
+          state.vpnPhase = 'idle';
+          showToast('已退出登录');
+          render();
+        }
+        break;
+      case 'confirm-logout':
+        state.rooms = state.rooms.filter(x => x.code !== state.activeCode);
+        state.activeCode = null;
+        state.vpnPhase = 'idle';
+        state.overlay = null;
+        state.screen = 'auth';
+        showToast('已解散房间并退出登录');
+        render();
+        break;
+      case 'copy-ip':
+        copyDemo(val, '内网 IP');
+        break;
+      case 'copy-code':
+        copyDemo(val, '房间码');
+        break;
+      case 'copy-val':
+        copyDemo(val, btn.getAttribute('data-label') || '');
+        break;
+      case 'open-game': {
+        const installed = btn.getAttribute('data-installed') === '1';
+        const label = btn.getAttribute('data-label');
+        if (!installed) {
+          showToast('你需要安装对应应用才能启动该应用');
+        } else if (!getActiveRoom() || state.vpnPhase !== 'connected') {
+          showToast('你需要先加入一个房间并连接VPN');
+        } else {
+          showToast('正在通过 N2N 隧道启动 ' + label + '…');
+        }
+        break;
+      }
+      case 'check-update':
+        startUpdateFlow();
+        break;
+      case 'install-update':
+        state.overlay = null;
+        state.updateStatus = 'idle';
+        state.updateProgress = 0;
+        showToast('已模拟触发系统安装器');
+        render();
+        break;
+      case 'fallback-full':
+        showToast('已切换下载完整安装包（演示）');
+        break;
+      case 'open-notes':
+        state.overlay = 'NOTES';
+        render();
+        break;
+      case 'close-ov':
+        state.overlay = null;
+        render();
+        break;
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
