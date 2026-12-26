@@ -25,5 +25,7 @@ JAVA_HOME="$JAVA_HOME" "$BUILD_TOOLS/d8" --release --min-api 24 --lib "$ANDROID_
     -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DCMAKE_BUILD_TYPE=Release -DN2N_BUILD_TESTS=OFF
 "$CMAKE" --build "$OUT/native" --parallel 8
 cp "$OUT/native/libmaser_n2n.so" "$OUT/lib/"
-"$NDK/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-strip" --strip-unneeded "$OUT/lib/libmaser_n2n.so"
+strippers=("$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip)
+[[ ${#strippers[@]} == 1 && -x "${strippers[0]}" ]] || { echo 'Cannot select the NDK llvm-strip tool' >&2; exit 1; }
+"${strippers[0]}" --strip-unneeded "$OUT/lib/libmaser_n2n.so"
 python3 "$ROOT/tools/pack-vpn.py" n2n "$VERSION" xyz.liusui.maser.plugins.n2n.N2nEngine "$OUT/dex" "$OUT/lib"

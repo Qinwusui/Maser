@@ -1,0 +1,18 @@
+name: Prepare Maser Android toolchain
+description: Install the JDK, SDK and NDK used by the host and N2N plugin.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: '25'
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        log-accepted-android-sdk-licenses: false
+    - shell: bash
+      run: |
+        set -euo pipefail
+        sdkmanager --install 'platforms;android-36' 'platforms;android-37.1' \
+          'build-tools;36.0.0' 'cmake;3.31.6' 'ndk;27.3.13750724'
+        echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.3.13750724" >> "$GITHUB_ENV"

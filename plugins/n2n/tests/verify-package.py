@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Verify the actual shipped bundle and ELF, including host-owned SPI exclusion."""
-import hashlib, io, json, os, pathlib, re, struct, subprocess, tempfile, zipfile
+import hashlib, io, json, os, pathlib, re, struct, subprocess, sys, tempfile, zipfile
 root = pathlib.Path(__file__).resolve().parents[3]
-sdk = pathlib.Path(os.environ.get('ANDROID_SDK_ROOT', pathlib.Path.home()/'Library/Android/sdk'))
-bundle = root/'build/plugins/n2n-1.mvpn'
+sdk = pathlib.Path(os.environ.get('ANDROID_SDK_ROOT') or os.environ.get('ANDROID_HOME') or pathlib.Path.home()/'Library/Android/sdk')
+version = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+bundle = root/f'build/plugins/n2n-{version}.mvpn'
 with zipfile.ZipFile(bundle) as z:
     manifest = json.loads(z.read('manifest.json'))
-    assert manifest == dict(engineId='n2n', version=1, entryClass='xyz.liusui.maser.plugins.n2n.N2nEngine',hostApi=1,protocol=1,abi='arm64-v8a',minSdk=24,files=manifest['files'])
+    assert manifest == dict(engineId='n2n', version=version, entryClass='xyz.liusui.maser.plugins.n2n.N2nEngine',hostApi=1,protocol=1,abi='arm64-v8a',minSdk=24,files=manifest['files'])
     assert set(z.namelist()) == {'manifest.json','plugin.jar','lib/arm64-v8a/libmaser_n2n.so'}
     for name, digest in manifest['files'].items(): assert hashlib.sha256(z.read(name)).hexdigest() == digest
     elf = z.read('lib/arm64-v8a/libmaser_n2n.so')
@@ -19,7 +20,8 @@ with zipfile.ZipFile(bundle) as z:
         if kind == 0x6474e551: assert flags & 1 == 0
     with tempfile.TemporaryDirectory(dir=root/'plugins/n2n/build') as tmp:
         tmp=pathlib.Path(tmp); lib=tmp/'lib.so'; lib.write_bytes(elf)
-        readelf=sdk/'ndk/27.3.13750724/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf'
+        ndk=pathlib.Path(os.environ.get('ANDROID_NDK_HOME') or sdk/'ndk/27.3.13750724')
+        readelf, = (ndk/'toolchains/llvm/prebuilt').glob('*/bin/llvm-readelf')
         dynamic=subprocess.check_output([readelf,'-d',lib],text=True)
         assert set(re.findall(r'Shared library: \[(.*?)\]',dynamic)) <= {'liblog.so','libc.so','libdl.so','libm.so'}
         symbols=subprocess.check_output([readelf,'--dyn-syms',lib],text=True)

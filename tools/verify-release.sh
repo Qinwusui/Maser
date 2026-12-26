@@ -10,7 +10,8 @@ reader=$(find "$ndk/toolchains/llvm/prebuilt" -name llvm-readelf -print | head -
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/maser-release.XXXXXX")
 trap 'find "$tmp" -depth -delete' EXIT HUP INT TERM
 "$bt/apksigner" verify --verbose --print-certs "$apk" > "$tmp/signature"
-cat "$tmp/signature"
+# The certificate subject can include personal data; never log it in CI.
+grep '^Verified using' "$tmp/signature" || true
 grep -q 'APK Signature Scheme v2): true' "$tmp/signature"
 grep -q 'APK Signature Scheme v3): true' "$tmp/signature"
 expected=${MASER_CERTIFICATE_SHA256:-}

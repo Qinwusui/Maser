@@ -1,5 +1,7 @@
 # Maser Android
 
+[GitHub Actions](https://github.com/Qinwusui/Maser/actions) · [CI 和签名发布配置](CI.md)
+
 Maser is an arm64-only Android client for the Go/Gin Maser HTTP API. The Android package is `xyz.liusui.maser.n2n`; Release uses the configured HTTPS origin and rejects cleartext. Public and authenticated Android API requests follow the server's `docs/API_CONTRACT.md`. The update engine uses the pinned public key and `docs/PATCH_PROTOCOL.md`; it does not use the server's administratively exposed public key.
 
 ## VPN engines · v1.4.1 (versionCode 11)

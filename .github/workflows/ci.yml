@@ -1,0 +1,56 @@
+name: Maser CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+concurrency:
+  group: maser-checks-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  android:
+    name: Android tests, Debug APK and N2N
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/android
+      - name: Verify host and native patch decoder
+        run: ./gradlew --no-daemon --max-workers=3 :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Build N2N and check DEX, dependencies and 16 KiB alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          plugins/n2n/build.sh "$GITHUB_RUN_NUMBER"
+          python3 plugins/n2n/tests/verify-package.py "$GITHUB_RUN_NUMBER"
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-files"
+          grep -Fx 'lib/arm64-v8a/libmaser_bspatch.so' "$RUNNER_TEMP/apk-files"
+          if grep -E '/(libmaser_n2n|libgojni|libedge_jni|libedge_v3|libuip|libslog)\.so$|\.mvpn$' "$RUNNER_TEMP/apk-files"; then
+            echo '::error::VPN plugin bundled in the host'; exit 1
+          fi
+      - name: Keep test reports even if a test fails
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maser-unit-tests
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Keep unsigned plugin and test-only APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maser-debug-and-n2n
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            build/plugins/n2n-*.mvpn
+          if-no-files-found: error
+          retention-days: 7
